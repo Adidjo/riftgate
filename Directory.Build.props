@@ -1,0 +1,13 @@
+<Project>
+  <!-- Gemeinsame Einstellungen für alle Projekte im Repository -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Version vorerst fest; ab Phase 7 kommt sie aus dem Git-Tag -->
+    <Version>0.1.0</Version>
+    <Authors>Riftgate</Authors>
+    <Product>Riftgate</Product>
+  </PropertyGroup>
+</Project>

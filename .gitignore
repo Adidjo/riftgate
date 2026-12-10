@@ -1,0 +1,29 @@
+# Build-Ausgaben
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+artifacts/
+
+# Velopack-Ausgabe (vpk pack)
+Releases/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+.vscode/*
+!.vscode/extensions.json
+
+# Tests
+TestResults/
+coverage*/
+*.trx
+
+# Sonstiges
+*.log
+Thumbs.db
+.DS_Store

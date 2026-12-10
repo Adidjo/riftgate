@@ -1,0 +1,206 @@
+<!--
+    Riftgate-Theme (Dark).
+    Eigene Farben, Schriften und Stile, ergänzend zu WPF-UI.
+    Alle Farben stehen hier zentral, damit in Phase 5 ein Light-Theme
+    einfach als zweite Datei mit denselben Schlüsseln dazukommen kann.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:conv="clr-namespace:Riftgate.Converters"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!-- ===== Farben ===== -->
+    <Color x:Key="AccentColor">#7C6CFF</Color>
+
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#16171C" />
+    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#111216" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1C1D23" />
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#24252D" />
+    <SolidColorBrush x:Key="SelectedItemBrush" Color="#25233A" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#24262E" />
+    <SolidColorBrush x:Key="SessionBackgroundBrush" Color="#0F1A2B" />
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#E8E8EE" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A0A1AC" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#71727D" />
+
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#8F81FF" />
+    <SolidColorBrush x:Key="FolderIconBrush" Color="#E3B341" />
+    <SolidColorBrush x:Key="RdpIconBrush" Color="#8FA8FF" />
+    <SolidColorBrush x:Key="SshIconBrush" Color="#4CC38A" />
+    <SolidColorBrush x:Key="OnlineBrush" Color="#3DD68C" />
+
+    <!-- ===== Schriften ===== -->
+    <!-- "Segoe UI Variable" gibt es ab Windows 11; Windows 10 nimmt automatisch "Segoe UI" -->
+    <FontFamily x:Key="AppFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <!-- "Segoe Fluent Icons" (Windows 11); "Segoe MDL2 Assets" ist der Ersatz unter Windows 10 -->
+    <FontFamily x:Key="IconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- ===== Converter ===== -->
+    <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+    <conv:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" Invert="True" />
+
+    <!-- ===== Icon-Text (ein Zeichen aus der Icon-Schrift) ===== -->
+    <Style x:Key="IconText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource IconFontFamily}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+    </Style>
+
+    <!-- ===== Quadratischer Icon-Button (Seitenleiste, Titelzeilen) ===== -->
+    <Style x:Key="IconButton" TargetType="Button">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FontFamily" Value="{StaticResource IconFontFamily}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.8" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Icon-Button in Akzentfarbe (z. B. "Neue Verbindung") -->
+    <Style x:Key="AccentIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Icon-Button mit sichtbarem Hintergrund (z. B. "Neuer Ordner" neben "Neue Verbindung") -->
+    <Style x:Key="SubtleIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+    </Style>
+
+    <!-- Grosser Button in Akzentfarbe mit weisser Schrift (WPF-UI-Button, kräftiger als "Primary") -->
+    <Style x:Key="AccentButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="MouseOverBackground" Value="{StaticResource AccentHoverBrush}" />
+        <Setter Property="MouseOverBorderBrush" Value="Transparent" />
+        <Setter Property="PressedBackground" Value="{StaticResource AccentBrush}" />
+        <Setter Property="PressedForeground" Value="White" />
+    </Style>
+
+    <!-- Kleiner Schliessen-Button in Tabs -->
+    <Style x:Key="TabCloseButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+    </Style>
+
+    <!-- Kachel "Zuletzt verwendet" auf der Startseite -->
+    <Style x:Key="CardButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Padding="16,12"
+                            Background="{StaticResource SurfaceBrush}"
+                            BorderBrush="{StaticResource DividerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Zähler-Badge neben Ordnern -->
+    <Style x:Key="CountBadge" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="MinWidth" Value="22" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- ===== Logo (vorläufig; das endgültige SVG/ICO kommt in Phase 5) =====
+         Abgerundetes Tor mit schmalem, leuchtendem senkrechtem Spalt ("Rift").
+         Grösse über Width/Height des ContentControl steuern. -->
+    <Style x:Key="RiftgateLogo" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Viewbox>
+                        <Canvas Width="64" Height="64">
+                            <!-- Tor -->
+                            <Rectangle Canvas.Left="6" Canvas.Top="6" Width="52" Height="52"
+                                       RadiusX="15" RadiusY="15" StrokeThickness="6" Fill="#1A1830">
+                                <Rectangle.Stroke>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Offset="0" Color="#9D8FFF" />
+                                        <GradientStop Offset="1" Color="#6B57F5" />
+                                    </LinearGradientBrush>
+                                </Rectangle.Stroke>
+                            </Rectangle>
+                            <!-- Spalt (Rift) mit Leuchten -->
+                            <Path Data="M 34,17 C 29,26 36,36 30,47"
+                                  StrokeThickness="5"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round">
+                                <Path.Stroke>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Offset="0" Color="#E4E0FF" />
+                                        <GradientStop Offset="0.55" Color="#A99CFF" />
+                                        <GradientStop Offset="1" Color="#4F9DFF" />
+                                    </LinearGradientBrush>
+                                </Path.Stroke>
+                                <Path.Effect>
+                                    <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.9" Color="#8C7DFF" />
+                                </Path.Effect>
+                            </Path>
+                        </Canvas>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Windows Forms wird ab Phase 3 für das RDP-ActiveX-Control (AxHost) gebraucht -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Eigene Main-Methode in Program.cs (dort kommt in Phase 7 der Velopack-Bootstrap hin) -->
+    <StartupObject>Riftgate.Program</StartupObject>
+    <AssemblyTitle>Riftgate</AssemblyTitle>
+    <Description>Alle Server. Ein Tor.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Globale Usings von Windows Forms und System.Drawing entfernen,
+         sonst gibt es Namenskonflikte mit WPF (z. B. Button, Color, Point). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Die Tests dürfen auf interne Klassen zugreifen -->
+    <InternalsVisibleTo Include="Riftgate.Tests" />
+  </ItemGroup>
+
+</Project>

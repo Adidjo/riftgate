@@ -1,0 +1,472 @@
+<ui:FluentWindow x:Class="Riftgate.Views.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:vm="clr-namespace:Riftgate.ViewModels"
+                 mc:Ignorable="d"
+                 d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+                 Title="Riftgate"
+                 Width="1400"
+                 Height="860"
+                 MinWidth="820"
+                 MinHeight="520"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round"
+                 Background="{StaticResource WindowBackgroundBrush}"
+                 Foreground="{StaticResource TextPrimaryBrush}"
+                 FontFamily="{StaticResource AppFontFamily}"
+                 FontSize="13">
+
+    <!-- Tastenkürzel (weitere folgen in Phase 4) -->
+    <Window.InputBindings>
+        <KeyBinding Key="B" Modifiers="Control" Command="{Binding ToggleSidebarCommand}" />
+    </Window.InputBindings>
+
+    <Window.Resources>
+
+        <!-- ===== Vorlagen für den Verbindungsbaum ===== -->
+
+        <!-- Ordner: Icon, Name, Anzahl Verbindungen -->
+        <HierarchicalDataTemplate DataType="{x:Type vm:FolderItemViewModel}" ItemsSource="{Binding Children}">
+            <Grid Height="28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource IconText}" Text="&#xE8B7;" Foreground="{StaticResource FolderIconBrush}" />
+                <TextBlock Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center"
+                           Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Column="2" Style="{StaticResource CountBadge}">
+                    <TextBlock HorizontalAlignment="Center" FontSize="11"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Text="{Binding ConnectionCount}" />
+                </Border>
+            </Grid>
+        </HierarchicalDataTemplate>
+
+        <!-- Verbindung: Protokoll-Icon, Name, Host, grüner Punkt wenn ein Tab offen ist -->
+        <DataTemplate DataType="{x:Type vm:ConnectionItemViewModel}">
+            <Grid Height="28" ToolTip="{Binding Location}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="14" />
+                </Grid.ColumnDefinitions>
+                <TextBlock>
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource IconText}">
+                            <!-- RDP: Monitor-Icon -->
+                            <Setter Property="Text" Value="&#xE7F4;" />
+                            <Setter Property="Foreground" Value="{StaticResource RdpIconBrush}" />
+                            <Style.Triggers>
+                                <!-- SSH: Konsolen-Icon in Grün -->
+                                <DataTrigger Binding="{Binding IsSsh}" Value="True">
+                                    <Setter Property="Text" Value="&#xE756;" />
+                                    <Setter Property="Foreground" Value="{StaticResource SshIconBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center"
+                           Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}" Text="{Binding Host}" />
+                <Ellipse Grid.Column="3" Width="7" Height="7" HorizontalAlignment="Right"
+                         Fill="{StaticResource OnlineBrush}"
+                         Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- Kompakte Baumeinträge; Aufklapp- und Auswahlzustand kommen aus dem ViewModel -->
+        <Style x:Key="ConnectionTreeItemStyle" TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+
+        <!-- ===== Tab-Leiste =====
+             Eigene ListBox statt TabControl: Ein TabControl entfernt den Inhalt inaktiver Tabs
+             aus dem Visual Tree, das würde ab Phase 3 die RDP-Sitzung (WindowsFormsHost) zerstören. -->
+        <Style x:Key="SessionTabItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+            <!-- Mittelklick schliesst den Tab (Handler im Code-Behind) -->
+            <EventSetter Event="MouseUp" Handler="SessionTab_MouseUp" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid Margin="0,0,2,0">
+                            <Border x:Name="Bd" Padding="12,0,8,0" Background="Transparent" CornerRadius="6,6,0,0">
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </Border>
+                            <!-- Akzentlinie oben am aktiven Tab -->
+                            <Border x:Name="Indicator" Height="2" Margin="6,0" VerticalAlignment="Top"
+                                    CornerRadius="1" Background="{StaticResource AccentBrush}" Visibility="Collapsed" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceBrush}" />
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Protokoll-Icon für Tabs und Kacheln (DataContext: ConnectionItemViewModel) -->
+        <Style x:Key="ProtocolIcon" TargetType="TextBlock" BasedOn="{StaticResource IconText}">
+            <Setter Property="Text" Value="&#xE7F4;" />
+            <Setter Property="Foreground" Value="{StaticResource RdpIconBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSsh}" Value="True">
+                    <Setter Property="Text" Value="&#xE756;" />
+                    <Setter Property="Foreground" Value="{StaticResource SshIconBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <!-- Hintergrund hier setzen: WPF-UI überschreibt Window.Background zur Laufzeit -->
+    <Grid Background="{StaticResource WindowBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== Titelleiste: Logo, Name, Slogan ===== -->
+        <ui:TitleBar Grid.Row="0" Height="44" Padding="14,0,0,0">
+            <ui:TitleBar.Header>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ContentControl Width="20" Height="20" Style="{StaticResource RiftgateLogo}" />
+                    <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Text="Riftgate" />
+                    <TextBlock Margin="14,0,0,0" VerticalAlignment="Center" FontSize="14"
+                               Foreground="{StaticResource TextMutedBrush}" Text="Alle Server. Ein Tor." />
+                </StackPanel>
+            </ui:TitleBar.Header>
+        </ui:TitleBar>
+
+        <!-- ===== Hauptbereich: Seitenleiste | Splitter | Arbeitsbereich ===== -->
+        <Grid x:Name="BodyGrid" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <!-- Breite wird im Code-Behind gesetzt (aufgeklappt/eingeklappt) -->
+                <ColumnDefinition x:Name="SidebarColumn" Width="300" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== Seitenleiste ===== -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource SidebarBackgroundBrush}"
+                    BorderBrush="{StaticResource DividerBrush}"
+                    BorderThickness="0,1,1,0">
+                <Grid>
+                    <!-- Aufgeklappte Seitenleiste -->
+                    <Grid Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Kopf: Hamburger, Titel, Neuer Ordner, Neue Verbindung -->
+                        <Grid Grid.Row="0" Margin="10,10,10,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Style="{StaticResource IconButton}" Content="&#xE700;"
+                                    Command="{Binding ToggleSidebarCommand}"
+                                    ToolTip="Seitenleiste einklappen (Ctrl+B)"
+                                    AutomationProperties.Name="Seitenleiste einklappen" />
+                            <TextBlock Grid.Column="1" Margin="8,0" VerticalAlignment="Center"
+                                       FontSize="14" FontWeight="SemiBold" Text="Verbindungen" />
+                            <Button Grid.Column="2" Margin="0,0,6,0" Style="{StaticResource SubtleIconButton}" Content="&#xE8F4;"
+                                    Command="{Binding NotYetAvailableCommand}" CommandParameter="Neuer Ordner"
+                                    ToolTip="Neuer Ordner" AutomationProperties.Name="Neuer Ordner" />
+                            <Button Grid.Column="3" Style="{StaticResource AccentIconButton}" Content="&#xE710;"
+                                    Command="{Binding NotYetAvailableCommand}" CommandParameter="Neue Verbindung"
+                                    ToolTip="Neue Verbindung (Ctrl+N)" AutomationProperties.Name="Neue Verbindung" />
+                        </Grid>
+
+                        <!-- Suchfeld (Filter-Funktion folgt in Phase 4) -->
+                        <Grid Grid.Row="1" Margin="10,0,10,8">
+                            <ui:TextBox x:Name="SearchBox"
+                                        PlaceholderText="Suchen..."
+                                        Padding="10,6,60,6"
+                                        AutomationProperties.Name="Verbindungen durchsuchen">
+                                <ui:TextBox.Icon>
+                                    <ui:FontIcon Glyph="&#xE721;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
+                                </ui:TextBox.Icon>
+                            </ui:TextBox>
+                            <Border Margin="0,0,10,0" Padding="5,1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="4"
+                                    IsHitTestVisible="False">
+                                <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}" Text="Ctrl+F" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Verbindungsbaum -->
+                        <TreeView x:Name="ConnectionTree"
+                                  Grid.Row="2"
+                                  Margin="4,0,4,4"
+                                  Background="Transparent"
+                                  BorderThickness="0"
+                                  ItemsSource="{Binding RootFolders}"
+                                  ItemContainerStyle="{StaticResource ConnectionTreeItemStyle}"
+                                  MouseDoubleClick="ConnectionTree_MouseDoubleClick"
+                                  KeyDown="ConnectionTree_KeyDown"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  AutomationProperties.Name="Verbindungsbaum" />
+
+                        <!-- Fusszeile -->
+                        <Border Grid.Row="3" Padding="14,8,8,8" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource IconText}" FontSize="13" Text="&#xE72E;"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Grid.Column="1" Margin="8,0" VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"
+                                           Text="Passwörter durch Windows geschützt" />
+                                <Button Grid.Column="2" Width="28" Height="28" FontSize="14"
+                                        Style="{StaticResource IconButton}" Content="&#xE706;"
+                                        Command="{Binding NotYetAvailableCommand}" CommandParameter="Hell/Dunkel umschalten"
+                                        ToolTip="Hell/Dunkel umschalten" AutomationProperties.Name="Hell/Dunkel umschalten" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Eingeklappte Seitenleiste: nur Icons -->
+                    <Grid Visibility="{Binding IsSidebarExpanded, Converter={StaticResource InverseBoolToVisibility}}">
+                        <StackPanel Margin="0,10,0,0" HorizontalAlignment="Center">
+                            <Button Style="{StaticResource SubtleIconButton}" Content="&#xE700;"
+                                    Command="{Binding ToggleSidebarCommand}"
+                                    ToolTip="Seitenleiste aufklappen (Ctrl+B)" AutomationProperties.Name="Seitenleiste aufklappen" />
+                            <Separator Margin="4,10" Background="{StaticResource DividerBrush}" />
+                            <Button Style="{StaticResource IconButton}" Content="&#xE721;"
+                                    Click="CollapsedSearch_Click"
+                                    ToolTip="Suchen (Ctrl+F)" AutomationProperties.Name="Suchen" />
+                            <Button Margin="0,6,0,0" Style="{StaticResource IconButton}" Content="&#xE8F4;"
+                                    Command="{Binding NotYetAvailableCommand}" CommandParameter="Neuer Ordner"
+                                    ToolTip="Neuer Ordner" AutomationProperties.Name="Neuer Ordner" />
+                            <Button Margin="0,6,0,0" Style="{StaticResource AccentIconButton}" Content="&#xE710;"
+                                    Command="{Binding NotYetAvailableCommand}" CommandParameter="Neue Verbindung"
+                                    ToolTip="Neue Verbindung (Ctrl+N)" AutomationProperties.Name="Neue Verbindung" />
+                            <Separator Margin="4,10" Background="{StaticResource DividerBrush}" />
+                            <!-- Ein Icon pro Ordner auf oberster Ebene; Klick klappt die Leiste auf und zeigt den Ordner -->
+                            <ItemsControl ItemsSource="{Binding RootFolders}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Margin="0,0,0,6" Style="{StaticResource IconButton}" Content="&#xE8B7;"
+                                                Foreground="{StaticResource FolderIconBrush}"
+                                                Command="{Binding DataContext.RevealFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="{Binding Name}"
+                                                AutomationProperties.Name="{Binding Name}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <Button Margin="0,0,0,10" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" Content="&#xE706;"
+                                Command="{Binding NotYetAvailableCommand}" CommandParameter="Hell/Dunkel umschalten"
+                                ToolTip="Hell/Dunkel umschalten" AutomationProperties.Name="Hell/Dunkel umschalten" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Breite der Seitenleiste verstellen (nur wenn aufgeklappt) -->
+            <GridSplitter x:Name="SidebarSplitter"
+                          Grid.Column="1"
+                          Width="4"
+                          Margin="-2,0,-2,0"
+                          HorizontalAlignment="Center"
+                          ResizeBehavior="PreviousAndNext"
+                          ResizeDirection="Columns"
+                          Background="Transparent"
+                          Focusable="False"
+                          DragCompleted="SidebarSplitter_DragCompleted"
+                          Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibility}}" />
+
+            <!-- ===== Arbeitsbereich ===== -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Tab-Leiste (nur wenn mindestens ein Tab offen ist) -->
+                <Border Grid.Row="0" Padding="8,6,8,0"
+                        BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,1"
+                        Visibility="{Binding HasOpenTabs, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel Height="38" LastChildFill="False">
+                        <ListBox DockPanel.Dock="Left"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="0"
+                                 ItemsSource="{Binding OpenTabs}"
+                                 SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
+                                 ItemContainerStyle="{StaticResource SessionTabItemStyle}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                 AutomationProperties.Name="Geöffnete Verbindungen">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:SessionTabViewModel}">
+                                    <StackPanel Orientation="Horizontal" ToolTip="{Binding Connection.Location}">
+                                        <TextBlock DataContext="{Binding Connection}" FontSize="14" Style="{StaticResource ProtocolIcon}" />
+                                        <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Title}" />
+                                        <!-- Ordnername nur im aktiven Tab -->
+                                        <TextBlock Margin="6,0,0,0" MaxWidth="110" VerticalAlignment="Center" FontSize="12"
+                                                   Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis"
+                                                   Text="{Binding FolderName}"
+                                                   Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}" />
+                                        <Button Margin="10,0,0,0" Style="{StaticResource TabCloseButton}" Content="&#xE8BB;"
+                                                Command="{Binding DataContext.CloseTabCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="Tab schliessen (Ctrl+W)"
+                                                AutomationProperties.Name="Tab schliessen" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <Button DockPanel.Dock="Left" Margin="4,0,0,4" Width="30" Height="30" FontSize="13"
+                                Style="{StaticResource IconButton}" Content="&#xE710;"
+                                Command="{Binding NotYetAvailableCommand}" CommandParameter="Neue Verbindung"
+                                ToolTip="Neue Verbindung" AutomationProperties.Name="Neue Verbindung" />
+                    </DockPanel>
+                </Border>
+
+                <!-- Sitzungen: alle übereinander im selben Grid, nur die aktive ist sichtbar.
+                     So bleibt jede Sitzung beim Tab-Wechsel im Visual Tree und damit verbunden. -->
+                <ItemsControl Grid.Row="1" Margin="10" ItemsSource="{Binding OpenTabs}" Focusable="False"
+                              Visibility="{Binding HasOpenTabs, Converter={StaticResource BoolToVisibility}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Grid />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:SessionTabViewModel}">
+                            <!-- Platzhalter: In Phase 3 steht hier das RDP-Control -->
+                            <Border CornerRadius="8"
+                                    Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Offset="0" Color="#13243B" />
+                                        <GradientStop Offset="1" Color="#1B2550" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock DataContext="{Binding Connection}" FontSize="40" Style="{StaticResource ProtocolIcon}" />
+                                    <TextBlock Margin="0,14,0,0" HorizontalAlignment="Center" FontSize="18" FontWeight="SemiBold" Text="{Binding Title}" />
+                                    <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center"
+                                               Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Connection.Location}" />
+                                    <TextBlock Margin="0,16,0,0" HorizontalAlignment="Center"
+                                               Foreground="{StaticResource TextMutedBrush}" Text="Die Sitzung wird in Phase 3 eingebaut." />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- ===== Startseite (wenn kein Tab offen ist) ===== -->
+                <ScrollViewer Grid.Row="0" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto"
+                              BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0"
+                              Visibility="{Binding HasOpenTabs, Converter={StaticResource InverseBoolToVisibility}}">
+                    <StackPanel Margin="24,40" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ContentControl Width="96" Height="96" HorizontalAlignment="Center" Style="{StaticResource RiftgateLogo}" />
+                        <TextBlock Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="34" FontWeight="SemiBold" Text="Riftgate" />
+                        <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontSize="16"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Text="Alle Server. Ein Tor." />
+
+                        <StackPanel Margin="0,28,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
+                            <ui:Button Style="{StaticResource AccentButton}" Padding="18,9" Content="Neue Verbindung"
+                                       Command="{Binding NotYetAvailableCommand}" CommandParameter="Neue Verbindung">
+                                <ui:Button.Icon>
+                                    <ui:FontIcon Glyph="&#xE710;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
+                                </ui:Button.Icon>
+                            </ui:Button>
+                            <ui:Button Margin="10,0,0,0" Padding="18,9" Content="Aus mRemoteNG importieren"
+                                       Command="{Binding NotYetAvailableCommand}" CommandParameter="Import aus mRemoteNG">
+                                <ui:Button.Icon>
+                                    <ui:FontIcon Glyph="&#xE896;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
+                                </ui:Button.Icon>
+                            </ui:Button>
+                        </StackPanel>
+
+                        <TextBlock Margin="0,40,0,10" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextMutedBrush}" Text="ZULETZT VERWENDET" />
+                        <ItemsControl ItemsSource="{Binding RecentConnections}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ConnectionItemViewModel}">
+                                    <Button Width="220" Margin="0,0,10,10" Style="{StaticResource CardButton}"
+                                            Command="{Binding DataContext.OpenConnectionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding Name}">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock FontSize="14" Style="{StaticResource ProtocolIcon}" />
+                                                <TextBlock Margin="10,0,0,0" FontSize="14" Text="{Binding Name}" />
+                                            </StackPanel>
+                                            <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                                                       Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- ===== Statusleiste ===== -->
+        <Border Grid.Row="2" Height="28" Padding="14,0"
+                Background="{StaticResource SidebarBackgroundBrush}"
+                BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}" Text="{Binding VersionText}" />
+                <StackPanel Orientation="Horizontal" TextElement.FontSize="12">
+                    <Ellipse Width="7" Height="7" Margin="0,0,8,0" VerticalAlignment="Center"
+                             Fill="{StaticResource OnlineBrush}"
+                             Visibility="{Binding HasOpenTabs, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding StatusText}" />
+                    <TextBlock Margin="24,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding SessionCountText}" />
+                    <TextBlock Margin="24,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding SummaryText}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

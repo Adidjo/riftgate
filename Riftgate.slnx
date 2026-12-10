@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Riftgate/Riftgate.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Riftgate.Tests/Riftgate.Tests.csproj" />
+  </Folder>
+</Solution>

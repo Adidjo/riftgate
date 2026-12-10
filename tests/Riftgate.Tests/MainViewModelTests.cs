@@ -1,5 +1,4 @@
 using Riftgate.Models;
-using Riftgate.Services;
 using Riftgate.ViewModels;
 
 namespace Riftgate.Tests;
@@ -9,7 +8,7 @@ namespace Riftgate.Tests;
 /// </summary>
 public class MainViewModelTests
 {
-    private static MainViewModel CreateViewModel() => new(DummyDataService.CreateSampleTree());
+    private static MainViewModel CreateViewModel() => new(SampleData.CreateSampleTree(), new FakeDialogService(), _ => { });
 
     [Fact]
     public void ToggleSidebar_SwitchesExpandedState()
@@ -107,9 +106,9 @@ public class MainViewModelTests
             },
         };
 
-        var vm = new MainViewModel(tree);
+        var vm = new MainViewModel(tree, new FakeDialogService(), _ => { });
 
-        Assert.Equal(3, vm.RootFolders[0].ConnectionCount);
+        Assert.Equal(3, vm.RootFolders.First().ConnectionCount);
         Assert.Equal("3 Verbindungen in 2 Ordnern", vm.SummaryText);
     }
 }

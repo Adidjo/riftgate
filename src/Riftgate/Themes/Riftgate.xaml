@@ -30,6 +30,8 @@
     <SolidColorBrush x:Key="RdpIconBrush" Color="#8FA8FF" />
     <SolidColorBrush x:Key="SshIconBrush" Color="#4CC38A" />
     <SolidColorBrush x:Key="OnlineBrush" Color="#3DD68C" />
+    <!-- Warnungen, z. B. Passwort kann auf diesem PC nicht gelesen werden -->
+    <SolidColorBrush x:Key="WarningBrush" Color="#F2B84B" />
 
     <!-- ===== Schriften ===== -->
     <!-- "Segoe UI Variable" gibt es ab Windows 11; Windows 10 nimmt automatisch "Segoe UI" -->

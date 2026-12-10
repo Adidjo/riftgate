@@ -17,18 +17,15 @@ public sealed class FolderItemViewModel : TreeItemViewModel
         // Kinder rekursiv in ViewModels umwandeln
         foreach (var child in model.Children)
         {
-            TreeItemViewModel childVm = child switch
-            {
-                FolderNode folder => new FolderItemViewModel(folder),
-                ConnectionNode connection => new ConnectionItemViewModel(connection),
-                _ => throw new NotSupportedException($"Unbekannter Knotentyp: {child.GetType().Name}"),
-            };
-            childVm.Parent = this;
-            Children.Add(childVm);
+            Children.Add(Create(child, this));
         }
     }
 
     public FolderNode Model { get; }
+
+    public override TreeNode Node => Model;
+
+    public override bool IsFolder => true;
 
     /// <summary>Unterordner und Verbindungen dieses Ordners.</summary>
     public ObservableCollection<TreeItemViewModel> Children { get; } = [];
@@ -68,6 +65,22 @@ public sealed class FolderItemViewModel : TreeItemViewModel
         }
     }
 
-    // Aufklapp-Zustand ins Model zurückschreiben, damit er ab Phase 2 gespeichert wird
+    /// <summary>Zähler-Badge neu anzeigen (nach Hinzufügen oder Löschen).</summary>
+    public void RefreshCount() => OnPropertyChanged(nameof(ConnectionCount));
+
+    /// <summary>
+    /// Überträgt die aktuelle Reihenfolge der Kinder ins Model (vor dem Speichern).
+    /// Die ViewModels sind die "Wahrheit", solange die App läuft.
+    /// </summary>
+    public void SyncChildrenToModel()
+    {
+        Model.Children = [.. Children.Select(c => c.Node)];
+        foreach (var folder in Children.OfType<FolderItemViewModel>())
+        {
+            folder.SyncChildrenToModel();
+        }
+    }
+
+    // Aufklapp-Zustand auch im Model nachführen (gespeichert wird er über settings.json)
     protected override void OnExpandedChanged(bool value) => Model.IsExpanded = value;
 }

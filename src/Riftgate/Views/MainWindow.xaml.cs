@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using Riftgate.ViewModels;
 using Wpf.Ui.Controls;
 
@@ -84,6 +85,38 @@ public partial class MainWindow : FluentWindow
             _viewModel.OpenConnectionCommand.Execute(connection);
             e.Handled = true;
         }
+    }
+
+    /// <summary>
+    /// Rechtsklick wählt den angeklickten Eintrag aus, damit das Kontextmenü zum richtigen Eintrag gehört.
+    /// Rechtsklick auf eine leere Fläche hebt die Auswahl auf (dann wird auf oberster Ebene angelegt).
+    /// </summary>
+    private void ConnectionTree_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        var item = FindAncestor<System.Windows.Controls.TreeViewItem>(e.OriginalSource as DependencyObject);
+        if (item is not null)
+        {
+            item.IsSelected = true;
+            item.Focus();
+        }
+        else
+        {
+            _viewModel.ClearSelection();
+        }
+    }
+
+    /// <summary>Sucht vom angeklickten Element aus nach oben das nächste Element vom Typ T.</summary>
+    private static T? FindAncestor<T>(DependencyObject? element) where T : DependencyObject
+    {
+        while (element is not null and not T)
+        {
+            // Text-Elemente (z. B. Run) sind keine Visuals und haben nur einen logischen Eltern-Knoten
+            element = element is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(element)
+                : LogicalTreeHelper.GetParent(element);
+        }
+
+        return element as T;
     }
 
     /// <summary>Mittelklick auf einen Tab schliesst ihn.</summary>

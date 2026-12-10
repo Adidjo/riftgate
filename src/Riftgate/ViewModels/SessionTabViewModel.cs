@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Riftgate.ViewModels;
@@ -10,6 +11,9 @@ public sealed partial class SessionTabViewModel : ObservableObject
     public SessionTabViewModel(ConnectionItemViewModel connection)
     {
         Connection = connection;
+
+        // Wird die Verbindung umbenannt oder verschoben, sollen Titel und Ordner im Tab mitziehen
+        Connection.PropertyChanged += Connection_PropertyChanged;
     }
 
     /// <summary>Die Verbindung, zu der dieser Tab gehört.</summary>
@@ -26,4 +30,19 @@ public sealed partial class SessionTabViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     public partial bool IsActive { get; set; }
+
+    /// <summary>Beim Schliessen des Tabs aufrufen, damit keine Ereignis-Verknüpfung übrig bleibt.</summary>
+    public void Detach() => Connection.PropertyChanged -= Connection_PropertyChanged;
+
+    private void Connection_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ConnectionItemViewModel.Name))
+        {
+            OnPropertyChanged(nameof(Title));
+        }
+        else if (e.PropertyName == nameof(ConnectionItemViewModel.FolderPath))
+        {
+            OnPropertyChanged(nameof(FolderName));
+        }
+    }
 }

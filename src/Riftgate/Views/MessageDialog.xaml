@@ -1,0 +1,34 @@
+<ui:FluentWindow x:Class="Riftgate.Views.MessageDialog"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Width="460"
+                 SizeToContent="Height"
+                 ResizeMode="NoResize"
+                 ShowInTaskbar="False"
+                 WindowStartupLocation="CenterOwner"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 Background="{StaticResource WindowBackgroundBrush}"
+                 Foreground="{StaticResource TextPrimaryBrush}"
+                 FontFamily="{StaticResource AppFontFamily}"
+                 FontSize="13">
+    <Grid Background="{StaticResource WindowBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar x:Name="DialogTitleBar" Grid.Row="0" Height="40" ShowMinimize="False" ShowMaximize="False" />
+
+        <StackPanel Grid.Row="1" Margin="22,4,22,20">
+            <TextBlock x:Name="MessageText" TextWrapping="Wrap" LineHeight="20" />
+
+            <!-- Enter = Bestätigen, Esc = Abbrechen -->
+            <StackPanel Margin="0,22,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+                <ui:Button x:Name="ConfirmButton" Style="{StaticResource AccentButton}" MinWidth="90" IsDefault="True" Click="Confirm_Click" />
+                <ui:Button x:Name="CancelButton" Margin="8,0,0,0" MinWidth="90" Content="Abbrechen" IsCancel="True" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

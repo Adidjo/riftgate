@@ -1,25 +1,42 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Riftgate.Models;
+using Riftgate.Services;
 
 namespace Riftgate.ViewModels;
 
 /// <summary>
 /// ViewModel des Hauptfensters: Verbindungsbaum, Seitenleiste, offene Tabs und Statusleiste.
+/// Ordner und Verbindungen anlegen, bearbeiten, duplizieren, umbenennen und löschen.
+/// Nach jeder Änderung wird sofort gespeichert.
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     /// <summary>Standardbreite der aufgeklappten Seitenleiste in Pixeln.</summary>
     public const double DefaultSidebarWidth = 300;
 
-    public MainViewModel(IEnumerable<FolderNode> rootFolders)
+    private readonly IDialogService _dialogs;
+    private readonly Action<IReadOnlyList<TreeNode>> _save;
+
+    /// <param name="rootItems">Einträge der obersten Ebene (Verbindungen ohne Ordner und Ordner).</param>
+    /// <param name="dialogs">Öffnet Dialoge (in Tests ein Ersatz).</param>
+    /// <param name="save">Speichert den ganzen Baum (in der App: <see cref="ConnectionStore.Save"/>).</param>
+    public MainViewModel(IEnumerable<TreeNode> rootItems, IDialogService dialogs, Action<IReadOnlyList<TreeNode>> save)
     {
-        foreach (var folder in rootFolders)
+        _dialogs = dialogs;
+        _save = save;
+
+        // Verbindungen ohne Ordner stehen ganz oben, danach die Ordner
+        var items = rootItems.ToList();
+        foreach (var node in items.OfType<ConnectionNode>().Concat<TreeNode>(items.OfType<FolderNode>()))
         {
-            RootFolders.Add(new FolderItemViewModel(folder));
+            RootItems.Add(TreeItemViewModel.Create(node, parent: null));
         }
+
+        RootItems.CollectionChanged += (_, _) => OnPropertyChanged(nameof(RootFolders));
 
         // Bei jeder Änderung an den Tabs die abhängigen Anzeigen aktualisieren
         OpenTabs.CollectionChanged += (_, _) =>
@@ -34,17 +51,25 @@ public sealed partial class MainViewModel : ObservableObject
             RecentConnections.Add(connection);
         }
 
+        RecentConnections.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasRecentConnections));
+
         UpdateStatus();
     }
 
-    /// <summary>Ordner auf oberster Ebene des Baums.</summary>
-    public ObservableCollection<FolderItemViewModel> RootFolders { get; } = [];
+    /// <summary>Einträge auf oberster Ebene: zuerst Verbindungen ohne Ordner, dann Ordner.</summary>
+    public ObservableCollection<TreeItemViewModel> RootItems { get; } = [];
+
+    /// <summary>Nur die Ordner der obersten Ebene (für die eingeklappte Icon-Leiste).</summary>
+    public IEnumerable<FolderItemViewModel> RootFolders => RootItems.OfType<FolderItemViewModel>().ToList();
 
     /// <summary>Aktuell geöffnete Tabs in Anzeigereihenfolge.</summary>
     public ObservableCollection<SessionTabViewModel> OpenTabs { get; } = [];
 
     /// <summary>Kacheln "Zuletzt verwendet" auf der Startseite.</summary>
     public ObservableCollection<ConnectionItemViewModel> RecentConnections { get; } = [];
+
+    /// <summary>Ob es Kacheln für "Zuletzt verwendet" gibt (sonst wird die Überschrift ausgeblendet).</summary>
+    public bool HasRecentConnections => RecentConnections.Count > 0;
 
     /// <summary>Ob mindestens ein Tab offen ist. Sonst wird die Startseite angezeigt.</summary>
     public bool HasOpenTabs => OpenTabs.Count > 0;
@@ -53,7 +78,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsSidebarExpanded { get; set; } = true;
 
-    /// <summary>Breite der aufgeklappten Seitenleiste. Wird ab Phase 2 gespeichert.</summary>
+    /// <summary>Breite der aufgeklappten Seitenleiste. Wird in settings.json gespeichert.</summary>
     [ObservableProperty]
     public partial double SidebarWidth { get; set; } = DefaultSidebarWidth;
 
@@ -75,17 +100,74 @@ public sealed partial class MainViewModel : ObservableObject
         get
         {
             var connections = AllConnections().Count();
-            var folders = RootFolders.Count + RootFolders.Sum(f => f.AllSubFolders().Count());
-            return $"{connections} Verbindungen in {folders} Ordnern";
+            var folders = AllFolders().Count();
+            return $"{connections} {(connections == 1 ? "Verbindung" : "Verbindungen")} in " +
+                   $"{folders} {(folders == 1 ? "Ordner" : "Ordnern")}";
         }
     }
 
     /// <summary>Versionsanzeige rechts unten, z. B. "Riftgate 0.1.0".</summary>
     public string VersionText { get; } = $"Riftgate {GetAppVersion()}";
 
+    /// <summary>Der im Baum ausgewählte Eintrag oder null.</summary>
+    public TreeItemViewModel? SelectedItem => AllItems().FirstOrDefault(i => i.IsSelected);
+
+    /// <summary>Liefert alle Einträge im ganzen Baum (Ordner und Verbindungen).</summary>
+    public IEnumerable<TreeItemViewModel> AllItems()
+    {
+        foreach (var item in RootItems)
+        {
+            yield return item;
+            if (item is FolderItemViewModel folder)
+            {
+                foreach (var sub in folder.AllSubFolders().Prepend(folder))
+                {
+                    foreach (var child in sub.Children)
+                    {
+                        yield return child;
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>Liefert alle Verbindungen im ganzen Baum.</summary>
-    public IEnumerable<ConnectionItemViewModel> AllConnections() =>
-        RootFolders.SelectMany(f => f.AllConnections());
+    public IEnumerable<ConnectionItemViewModel> AllConnections() => AllItems().OfType<ConnectionItemViewModel>();
+
+    /// <summary>Liefert alle Ordner im ganzen Baum (auch verschachtelte).</summary>
+    public IEnumerable<FolderItemViewModel> AllFolders() => AllItems().OfType<FolderItemViewModel>();
+
+    /// <summary>Übernimmt Breite und Zustand der Seitenleiste aus den gespeicherten Einstellungen.</summary>
+    public void ApplySettings(AppSettings settings)
+    {
+        SidebarWidth = settings.SidebarWidth;
+        IsSidebarExpanded = settings.IsSidebarExpanded;
+
+        var expanded = settings.ExpandedFolderIds.ToHashSet();
+        foreach (var folder in AllFolders())
+        {
+            folder.IsExpanded = expanded.Contains(folder.Model.Id);
+        }
+    }
+
+    /// <summary>Schreibt Breite und Zustand der Seitenleiste in die Einstellungen (zum Speichern).</summary>
+    public void WriteSettings(AppSettings settings)
+    {
+        settings.SidebarWidth = SidebarWidth;
+        settings.IsSidebarExpanded = IsSidebarExpanded;
+        settings.ExpandedFolderIds = [.. AllFolders().Where(f => f.IsExpanded).Select(f => f.Model.Id)];
+    }
+
+    /// <summary>Hebt die Auswahl im Baum auf (z. B. Rechtsklick auf eine leere Fläche).</summary>
+    public void ClearSelection()
+    {
+        foreach (var item in AllItems().Where(i => i.IsSelected))
+        {
+            item.IsSelected = false;
+        }
+    }
+
+    // ===== Seitenleiste =====
 
     /// <summary>Seitenleiste ein- oder ausklappen (Hamburger-Button und Ctrl+B).</summary>
     [RelayCommand]
@@ -106,9 +188,175 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    // ===== Ordner und Verbindungen verwalten =====
+
+    /// <summary>
+    /// Neuer Ordner. Ziel: im angeklickten Ordner, sonst im Ordner der ausgewählten
+    /// Verbindung, sonst auf oberster Ebene.
+    /// </summary>
+    [RelayCommand]
+    private void NewFolder(TreeItemViewModel? context)
+    {
+        var parent = TargetFolder(context);
+        var name = _dialogs.AskForName(
+            "Neuer Ordner",
+            parent is null ? "Name des Ordners" : $"Name des neuen Ordners in „{parent.Name}“",
+            "Neuer Ordner");
+        if (name is null)
+        {
+            return;
+        }
+
+        var folder = new FolderItemViewModel(new FolderNode { Name = name }) { Parent = parent };
+        Insert(folder, parent);
+        Select(folder);
+        Persist();
+    }
+
+    /// <summary>Neue Verbindung im Dialog anlegen. Ziel wie bei <see cref="NewFolder"/>.</summary>
+    [RelayCommand]
+    private void NewConnection(TreeItemViewModel? context)
+    {
+        var parent = TargetFolder(context);
+        var editor = new ConnectionEditorViewModel();
+        if (!_dialogs.EditConnection(editor))
+        {
+            return;
+        }
+
+        var model = new ConnectionNode();
+        editor.ApplyTo(model);
+
+        var connection = new ConnectionItemViewModel(model) { Parent = parent };
+        Insert(connection, parent);
+        Select(connection);
+        Persist();
+    }
+
+    /// <summary>Verbindung im Dialog bearbeiten (auch "Passwort neu eingeben").</summary>
+    [RelayCommand]
+    private void EditConnection(ConnectionItemViewModel? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        var editor = new ConnectionEditorViewModel(connection.Model);
+        if (!_dialogs.EditConnection(editor))
+        {
+            return;
+        }
+
+        editor.ApplyTo(connection.Model);
+        connection.Refresh();
+        Persist();
+    }
+
+    /// <summary>Kopie einer Verbindung direkt darunter anlegen ("Name (Kopie)").</summary>
+    [RelayCommand]
+    private void DuplicateConnection(ConnectionItemViewModel? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        var source = connection.Model;
+        var copy = new ConnectionNode
+        {
+            Name = $"{source.Name} (Kopie)",
+            Protocol = source.Protocol,
+            Host = source.Host,
+            Port = source.Port,
+            UserName = source.UserName,
+            Domain = source.Domain,
+            Notes = source.Notes,
+
+            // Nur der verschlüsselte Blob wird kopiert, nie ein Klartext
+            EncryptedPassword = source.EncryptedPassword is null ? null : [.. source.EncryptedPassword],
+            IsPasswordUnreadable = source.IsPasswordUnreadable,
+        };
+
+        var duplicate = new ConnectionItemViewModel(copy) { Parent = connection.Parent };
+        var siblings = SiblingsOf(connection);
+        siblings.Insert(siblings.IndexOf(connection) + 1, duplicate);
+        Select(duplicate);
+        Persist();
+    }
+
+    /// <summary>Ordner oder Verbindung umbenennen.</summary>
+    [RelayCommand]
+    private void Rename(TreeItemViewModel? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        var name = _dialogs.AskForName("Umbenennen", "Neuer Name", item.Name);
+        if (name is null || name == item.Name)
+        {
+            return;
+        }
+
+        item.Name = name;
+        RefreshAfterChange();
+        Persist();
+    }
+
+    /// <summary>Ordner (mit Inhalt) oder Verbindung löschen, nach Rückfrage.</summary>
+    [RelayCommand]
+    private void Delete(TreeItemViewModel? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        string message;
+        if (item is FolderItemViewModel folder)
+        {
+            var connections = folder.ConnectionCount;
+            var subFolders = folder.AllSubFolders().Count();
+            message = connections == 0 && subFolders == 0
+                ? $"Den leeren Ordner „{folder.Name}“ löschen?"
+                : $"Den Ordner „{folder.Name}“ mit allem Inhalt löschen?\n\n" +
+                  $"Darin: {connections} {(connections == 1 ? "Verbindung" : "Verbindungen")}, " +
+                  $"{subFolders} Unterordner.";
+        }
+        else
+        {
+            message = $"Die Verbindung „{item.Name}“ löschen?";
+        }
+
+        if (!_dialogs.Confirm("Löschen", message + "\n\nDas kann nicht rückgängig gemacht werden.", "Löschen"))
+        {
+            return;
+        }
+
+        // Offene Tabs und Startseiten-Kacheln der gelöschten Verbindungen entfernen
+        var removed = item is FolderItemViewModel f ? f.AllConnections().ToList() : [(ConnectionItemViewModel)item];
+        foreach (var tab in OpenTabs.Where(t => removed.Contains(t.Connection)).ToList())
+        {
+            CloseTab(tab);
+        }
+
+        foreach (var connection in removed)
+        {
+            RecentConnections.Remove(connection);
+        }
+
+        SiblingsOf(item).Remove(item);
+        RefreshAfterChange();
+        Persist();
+    }
+
+    // ===== Tabs =====
+
     /// <summary>
     /// Öffnet eine Verbindung in einem Tab. Ist sie schon offen, wird nur ihr Tab aktiviert.
-    /// In Phase 1 ist der Tab-Inhalt nur ein Platzhalter.
+    /// Der Tab-Inhalt ist noch ein Platzhalter (RDP folgt in Phase 3).
     /// </summary>
     [RelayCommand]
     private void OpenConnection(ConnectionItemViewModel? connection)
@@ -149,6 +397,7 @@ public sealed partial class MainViewModel : ObservableObject
         OpenTabs.RemoveAt(index);
         tab.Connection.IsOpen = false;
         tab.IsActive = false;
+        tab.Detach();
 
         if (wasSelected)
         {
@@ -157,7 +406,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Platzhalter für Funktionen späterer Phasen (Neue Verbindung, Neuer Ordner, Import ...).
+    /// Platzhalter für Funktionen späterer Phasen (Import, Hell/Dunkel ...).
     /// Zeigt nur einen Hinweis in der Statusleiste.
     /// </summary>
     [RelayCommand]
@@ -170,6 +419,98 @@ public sealed partial class MainViewModel : ObservableObject
         oldValue?.IsActive = false;
         newValue?.IsActive = true;
         UpdateStatus();
+    }
+
+    // ===== Hilfsfunktionen =====
+
+    /// <summary>In welchen Ordner kommt ein neuer Eintrag? Null = oberste Ebene.</summary>
+    private FolderItemViewModel? TargetFolder(TreeItemViewModel? context) =>
+        (context ?? SelectedItem) switch
+        {
+            FolderItemViewModel folder => folder,
+            ConnectionItemViewModel connection => connection.Parent,
+            _ => null,
+        };
+
+    /// <summary>Die Liste, in der ein Eintrag steht (Kinder des Ordners oder oberste Ebene).</summary>
+    private ObservableCollection<TreeItemViewModel> SiblingsOf(TreeItemViewModel item) =>
+        item.Parent?.Children ?? RootItems;
+
+    /// <summary>
+    /// Fügt einen neuen Eintrag ein. In einem Ordner hinten an. Auf oberster Ebene kommen
+    /// Verbindungen ans Ende der Verbindungen (also vor die Ordner), Ordner ganz ans Ende.
+    /// </summary>
+    private void Insert(TreeItemViewModel item, FolderItemViewModel? parent)
+    {
+        if (parent is not null)
+        {
+            parent.Children.Add(item);
+            parent.IsExpanded = true;
+        }
+        else if (item is ConnectionItemViewModel)
+        {
+            RootItems.Insert(RootItems.Count(i => i is ConnectionItemViewModel), item);
+        }
+        else
+        {
+            RootItems.Add(item);
+        }
+
+        RefreshAfterChange();
+    }
+
+    /// <summary>Wählt einen Eintrag aus und klappt alle Ordner darüber auf.</summary>
+    private void Select(TreeItemViewModel item)
+    {
+        ClearSelection();
+        for (var folder = item.Parent; folder is not null; folder = folder.Parent)
+        {
+            folder.IsExpanded = true;
+        }
+
+        item.IsSelected = true;
+    }
+
+    /// <summary>Zähler, Ordnerpfade und Statusleiste nach einer Änderung neu anzeigen.</summary>
+    private void RefreshAfterChange()
+    {
+        foreach (var folder in AllFolders())
+        {
+            folder.RefreshCount();
+        }
+
+        foreach (var connection in AllConnections())
+        {
+            connection.Refresh();
+        }
+
+        OnPropertyChanged(nameof(SummaryText));
+        OnPropertyChanged(nameof(RootFolders));
+    }
+
+    /// <summary>
+    /// Speichert den ganzen Baum. Ein Fehler (z. B. Datei gesperrt) wird verständlich gemeldet,
+    /// die App läuft weiter. Die Änderung bleibt im Speicher und wird beim nächsten Speichern mitgeschrieben.
+    /// </summary>
+    private void Persist()
+    {
+        foreach (var folder in RootItems.OfType<FolderItemViewModel>())
+        {
+            folder.SyncChildrenToModel();
+        }
+
+        try
+        {
+            _save([.. RootItems.Select(i => i.Node)]);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _dialogs.ShowMessage(
+                "Speichern fehlgeschlagen",
+                "Die Verbindungen konnten nicht gespeichert werden. Die Änderung bleibt erhalten, " +
+                "solange Riftgate offen ist, und wird bei der nächsten Änderung erneut gespeichert.\n\n" +
+                $"Grund: {ex.Message}");
+        }
     }
 
     private void UpdateStatus()

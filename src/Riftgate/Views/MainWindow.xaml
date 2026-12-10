@@ -49,13 +49,14 @@
             </Grid>
         </HierarchicalDataTemplate>
 
-        <!-- Verbindung: Protokoll-Icon, Name, grüner Punkt wenn ein Tab offen ist.
-             Host/IP wird in der Liste bewusst nicht angezeigt (nur im Tooltip). -->
+        <!-- Verbindung: Protokoll-Icon, Name, Warnzeichen bei unlesbarem Passwort, grüner Punkt wenn ein Tab offen ist.
+             Host/IP wird bewusst nur im Bearbeiten-Dialog angezeigt. -->
         <DataTemplate DataType="{x:Type vm:ConnectionItemViewModel}">
-            <Grid Height="28" ToolTip="{Binding Location}">
+            <Grid Height="28">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="14" />
                 </Grid.ColumnDefinitions>
                 <TextBlock>
@@ -76,13 +77,82 @@
                 </TextBlock>
                 <TextBlock Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center"
                            Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                <Ellipse Grid.Column="2" Width="7" Height="7" HorizontalAlignment="Right"
+                <TextBlock Grid.Column="2" Margin="0,0,6,0" Style="{StaticResource IconText}" FontSize="13"
+                           Text="&#xE7BA;" Foreground="{StaticResource WarningBrush}"
+                           ToolTip="Passwort kann auf diesem PC nicht gelesen werden. Rechtsklick → Passwort neu eingeben."
+                           Visibility="{Binding IsPasswordUnreadable, Converter={StaticResource BoolToVisibility}}" />
+                <Ellipse Grid.Column="3" Width="7" Height="7" HorizontalAlignment="Right"
                          Fill="{StaticResource OnlineBrush}"
                          Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}" />
             </Grid>
         </DataTemplate>
 
-        <!-- Kompakte Baumeinträge; Aufklapp- und Auswahlzustand kommen aus dem ViewModel -->
+        <!-- ===== Kontextmenüs im Baum =====
+             Ein Kontextmenü liegt ausserhalb des Fensterbaums. Die Befehle holt es deshalb über
+             PlacementTarget.Tag (dort steht das MainViewModel); der Eintrag selbst ist sein DataContext. -->
+        <ContextMenu x:Key="ConnectionContextMenu" x:Shared="False">
+            <MenuItem Header="_Verbinden" InputGestureText="Enter"
+                      Command="{Binding PlacementTarget.Tag.OpenConnectionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE768;" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Passwort neu eingeben..."
+                      Visibility="{Binding IsPasswordUnreadable, Converter={StaticResource BoolToVisibility}}"
+                      Command="{Binding PlacementTarget.Tag.EditConnectionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE7BA;" Foreground="{StaticResource WarningBrush}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="_Bearbeiten..."
+                      Command="{Binding PlacementTarget.Tag.EditConnectionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE70F;" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Duplizieren"
+                      Command="{Binding PlacementTarget.Tag.DuplicateConnectionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE8C8;" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="_Umbenennen..."
+                      Command="{Binding PlacementTarget.Tag.RenameCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE8AC;" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="_Löschen"
+                      Command="{Binding PlacementTarget.Tag.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" /></MenuItem.Icon>
+            </MenuItem>
+        </ContextMenu>
+
+        <ContextMenu x:Key="FolderContextMenu" x:Shared="False">
+            <MenuItem Header="Neue _Verbindung hier..."
+                      Command="{Binding PlacementTarget.Tag.NewConnectionCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE710;" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Neuer _Unterordner..."
+                      Command="{Binding PlacementTarget.Tag.NewFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE8F4;" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Umbe_nennen..."
+                      Command="{Binding PlacementTarget.Tag.RenameCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE8AC;" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="_Löschen"
+                      Command="{Binding PlacementTarget.Tag.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      CommandParameter="{Binding}">
+                <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" /></MenuItem.Icon>
+            </MenuItem>
+        </ContextMenu>
+
+        <!-- Kompakte Baumeinträge; Aufklapp- und Auswahlzustand kommen aus dem ViewModel.
+             Tag = MainViewModel (für die Befehle im Kontextmenü), Kontextmenü je nach Typ. -->
         <Style x:Key="ConnectionTreeItemStyle" TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
             <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
@@ -90,6 +160,13 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Padding" Value="4,0" />
             <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=TreeView}}" />
+            <Setter Property="ContextMenu" Value="{StaticResource ConnectionContextMenu}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsFolder}" Value="True">
+                    <Setter Property="ContextMenu" Value="{StaticResource FolderContextMenu}" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <!-- ===== Tab-Leiste =====
@@ -198,10 +275,10 @@
                             <TextBlock Grid.Column="1" Margin="8,0" VerticalAlignment="Center"
                                        FontSize="14" FontWeight="SemiBold" Text="Verbindungen" />
                             <Button Grid.Column="2" Margin="0,0,6,0" Style="{StaticResource SubtleIconButton}" Content="&#xE8F4;"
-                                    Command="{Binding NotYetAvailableCommand}" CommandParameter="Neuer Ordner"
+                                    Command="{Binding NewFolderCommand}"
                                     ToolTip="Neuer Ordner" AutomationProperties.Name="Neuer Ordner" />
                             <Button Grid.Column="3" Style="{StaticResource AccentIconButton}" Content="&#xE710;"
-                                    Command="{Binding NotYetAvailableCommand}" CommandParameter="Neue Verbindung"
+                                    Command="{Binding NewConnectionCommand}"
                                     ToolTip="Neue Verbindung (Ctrl+N)" AutomationProperties.Name="Neue Verbindung" />
                         </Grid>
 
@@ -228,12 +305,25 @@
                                   Margin="4,0,4,4"
                                   Background="Transparent"
                                   BorderThickness="0"
-                                  ItemsSource="{Binding RootFolders}"
+                                  ItemsSource="{Binding RootItems}"
                                   ItemContainerStyle="{StaticResource ConnectionTreeItemStyle}"
                                   MouseDoubleClick="ConnectionTree_MouseDoubleClick"
                                   KeyDown="ConnectionTree_KeyDown"
+                                  PreviewMouseRightButtonDown="ConnectionTree_PreviewMouseRightButtonDown"
                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                  AutomationProperties.Name="Verbindungsbaum" />
+                                  AutomationProperties.Name="Verbindungsbaum">
+                            <!-- Rechtsklick auf eine leere Fläche: neu auf oberster Ebene anlegen -->
+                            <TreeView.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Neue _Verbindung..." Command="{Binding NewConnectionCommand}">
+                                        <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE710;" /></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Neuer _Ordner..." Command="{Binding NewFolderCommand}">
+                                        <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE8F4;" /></MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </TreeView.ContextMenu>
+                        </TreeView>
 
                         <!-- Fusszeile -->
                         <Border Grid.Row="3" Padding="14,8,8,8" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0">
@@ -267,10 +357,10 @@
                                     Click="CollapsedSearch_Click"
                                     ToolTip="Suchen (Ctrl+F)" AutomationProperties.Name="Suchen" />
                             <Button Margin="0,6,0,0" Style="{StaticResource IconButton}" Content="&#xE8F4;"
-                                    Command="{Binding NotYetAvailableCommand}" CommandParameter="Neuer Ordner"
+                                    Command="{Binding NewFolderCommand}"
                                     ToolTip="Neuer Ordner" AutomationProperties.Name="Neuer Ordner" />
                             <Button Margin="0,6,0,0" Style="{StaticResource AccentIconButton}" Content="&#xE710;"
-                                    Command="{Binding NotYetAvailableCommand}" CommandParameter="Neue Verbindung"
+                                    Command="{Binding NewConnectionCommand}"
                                     ToolTip="Neue Verbindung (Ctrl+N)" AutomationProperties.Name="Neue Verbindung" />
                             <Separator Margin="4,10" Background="{StaticResource DividerBrush}" />
                             <!-- Ein Icon pro Ordner auf oberster Ebene; Klick klappt die Leiste auf und zeigt den Ordner -->
@@ -336,7 +426,7 @@
                             </ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:SessionTabViewModel}">
-                                    <StackPanel Orientation="Horizontal" ToolTip="{Binding Connection.Location}">
+                                    <StackPanel Orientation="Horizontal" ToolTip="{Binding Connection.FolderPath}">
                                         <TextBlock DataContext="{Binding Connection}" FontSize="14" Style="{StaticResource ProtocolIcon}" />
                                         <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Title}" />
                                         <!-- Ordnername nur im aktiven Tab -->
@@ -355,7 +445,7 @@
                         </ListBox>
                         <Button DockPanel.Dock="Left" Margin="4,0,0,4" Width="30" Height="30" FontSize="13"
                                 Style="{StaticResource IconButton}" Content="&#xE710;"
-                                Command="{Binding NotYetAvailableCommand}" CommandParameter="Neue Verbindung"
+                                Command="{Binding NewConnectionCommand}"
                                 ToolTip="Neue Verbindung" AutomationProperties.Name="Neue Verbindung" />
                     </DockPanel>
                 </Border>
@@ -384,7 +474,7 @@
                                     <TextBlock DataContext="{Binding Connection}" FontSize="40" Style="{StaticResource ProtocolIcon}" />
                                     <TextBlock Margin="0,14,0,0" HorizontalAlignment="Center" FontSize="18" FontWeight="SemiBold" Text="{Binding Title}" />
                                     <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center"
-                                               Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Connection.Location}" />
+                                               Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Connection.FolderPath}" />
                                     <TextBlock Margin="0,16,0,0" HorizontalAlignment="Center"
                                                Foreground="{StaticResource TextMutedBrush}" Text="Die Sitzung wird in Phase 3 eingebaut." />
                                 </StackPanel>
@@ -405,21 +495,16 @@
 
                         <StackPanel Margin="0,28,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
                             <ui:Button Style="{StaticResource AccentButton}" Padding="18,9" Content="Neue Verbindung"
-                                       Command="{Binding NotYetAvailableCommand}" CommandParameter="Neue Verbindung">
+                                       Command="{Binding NewConnectionCommand}">
                                 <ui:Button.Icon>
                                     <ui:FontIcon Glyph="&#xE710;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
-                                </ui:Button.Icon>
-                            </ui:Button>
-                            <ui:Button Margin="10,0,0,0" Padding="18,9" Content="Aus mRemoteNG importieren"
-                                       Command="{Binding NotYetAvailableCommand}" CommandParameter="Import aus mRemoteNG">
-                                <ui:Button.Icon>
-                                    <ui:FontIcon Glyph="&#xE896;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
                                 </ui:Button.Icon>
                             </ui:Button>
                         </StackPanel>
 
                         <TextBlock Margin="0,40,0,10" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextMutedBrush}" Text="ZULETZT VERWENDET" />
+                                   Foreground="{StaticResource TextMutedBrush}" Text="ZULETZT VERWENDET"
+                                   Visibility="{Binding HasRecentConnections, Converter={StaticResource BoolToVisibility}}" />
                         <ItemsControl ItemsSource="{Binding RecentConnections}" Focusable="False">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -438,7 +523,7 @@
                                                 <TextBlock Margin="10,0,0,0" FontSize="14" Text="{Binding Name}" />
                                             </StackPanel>
                                             <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="{StaticResource TextMutedBrush}"
-                                                       Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+                                                       Text="{Binding FolderPath}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </Button>
                                 </DataTemplate>

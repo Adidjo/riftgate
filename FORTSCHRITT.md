@@ -7,7 +7,7 @@ Stand: 10.12.2026
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 | Grundgerüst: Projekt, Git, Theme, Hauptfenster (Dummy-Daten) | ✅ fertig, auf dem privaten Laptop getestet |
-| 2 | Daten und Sicherheit: Datenmodell, Dialoge, JSON, DPAPI, Backups | in Arbeit |
+| 2 | Daten und Sicherheit: Datenmodell, Dialoge, JSON, DPAPI, Backups | ✅ committet – Test auf dem privaten Laptop ausstehend |
 | 3 | RDP: Einbettung, Status, Resize, Fehlerbehandlung, Logging | offen |
 | 4 | Komfort: Drag & Drop, Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH | offen |
 | 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Willkommen, Einstellungen | offen |
@@ -30,13 +30,57 @@ Stand: 10.12.2026
 - Statusleiste (Status, offene Sitzungen, Anzahl Verbindungen/Ordner, Version)
 - Vorläufiges Logo als XAML-Vektorgrafik
 - 6 Unit-Tests für MainViewModel
-- Nach Test-Feedback: Host/IP wird in der Verbindungsliste der Seitenleiste nicht mehr angezeigt (nur noch im Tooltip)
+- Nach Test-Feedback: Host/IP wird in der Verbindungsliste der Seitenleiste nicht mehr angezeigt
+
+## Phase 2 – Schritt 1 erledigt (Grundlage, noch ohne neue Oberfläche)
+- `CredentialProtector`: DPAPI (CurrentUser) mit app-spezifischer Entropy, Klartext-Bytes werden sofort genullt
+- `ConnectionNode.EncryptedPassword` (byte[], im JSON Base64), `IsPasswordUnreadable` wird beim Laden ermittelt
+- `ConnectionStore`: `%AppData%\Riftgate\connections.json` mit `schemaVersion`, atomar gespeichert (temp + ersetzen),
+  Backups `backups\connections.1.json` (neuestes) bis `.5.json`. Kaputte Datei wird beiseitegelegt
+  (`connections.broken-<Zeit>.json`) und das neueste lesbare Backup wiederhergestellt
+- `SettingsService`: `settings.json` mit Breite/Zustand der Seitenleiste und aufgeklappten Ordnern
+  (Auf-/Zuklappen steht bewusst nicht in connections.json, damit es keine Backups verbraucht)
+- App lädt beim Start Verbindungen und Einstellungen, speichert Einstellungen beim Schliessen
+- Beispieldaten aus Phase 1 sind jetzt nur noch in den Tests (`SampleData`); die App startet ohne Datei leer
+- Neue Tests: Verschlüsselungs-Roundtrip, kein Klartext im JSON, Backups (max. 5), kaputte Datei, fremdes Passwort, Einstellungen
+
+## Phase 2 – Schritt 2 erledigt (Dialoge und Verwaltung) – Test auf dem privaten Laptop ausstehend
+- Entscheidungen des Benutzers:
+  - Rechtsklick-Menü schon in Phase 2 (statt Phase 4)
+  - Verbindungen ohne Ordner sind erlaubt und stehen **ganz oben** im Baum (vor den Ordnern)
+  - Host/IP wird **nur im Bearbeiten-Dialog** angezeigt; Tabs, Tooltips, Sitzungskopf und Startseite zeigen den Ordnerpfad
+- Datenformat: `connections.json` enthält `items` (Verbindungen und Ordner auf oberster Ebene, Feld `type`)
+- Dialoge im App-Design (FluentWindow): `ConnectionDialog` (Name, RDP/SSH, Host, Port, Benutzer, Domäne nur bei RDP,
+  Passwort, Notizen), `NameDialog` (neuer Ordner, umbenennen), `MessageDialog` (Hinweise, Löschen-Rückfrage)
+- Passwort im Dialog: gespeichertes nie sichtbar, nur „Passwort ändern“ / „Passwort entfernen“; PasswordBox wird beim
+  Speichern sofort verschlüsselt und geleert
+- Kontextmenü Verbindung: Verbinden, Passwort neu eingeben (nur bei unlesbarem Passwort), Bearbeiten, Duplizieren, Umbenennen, Löschen
+- Kontextmenü Ordner: Neue Verbindung hier, Neuer Unterordner, Umbenennen, Löschen (mit Rückfrage und Inhaltsangabe)
+- Rechtsklick auf leere Fläche: Neue Verbindung / Neuer Ordner auf oberster Ebene
+- Buttons „Neuer Ordner“ / „Neue Verbindung“ (Seitenleiste, eingeklappte Leiste, Tab-Leiste, Startseite) funktionieren;
+  Ziel ist der ausgewählte Ordner bzw. der Ordner der ausgewählten Verbindung, sonst oberste Ebene
+- Nach jeder Änderung wird sofort gespeichert; Speicherfehler werden verständlich gemeldet, die App läuft weiter
+- Unlesbare Passwörter: gelbes Warnzeichen im Baum, beim Start ein erklärender Hinweis
+- Tests: `TreeManagementTests`, `ConnectionEditorTests` (mit `FakeDialogService` statt echter Fenster)
 
 ## Offen / als Nächstes
-- Phase 2: echtes Datenmodell mit Passwort (DPAPI), JSON-Speicherung, Dialoge, Ordner/Verbindungen verwalten
-- Breite und Zustand der Seitenleiste speichern (kommt mit SettingsService in Phase 2)
-- Buttons „Neuer Ordner“, „Neue Verbindung“, „Import“, Hell/Dunkel zeigen vorerst nur einen Hinweis in der Statusleiste
+- **Phase 2 auf dem privaten Laptop testen** (siehe Testliste unten), danach Commit und Phase 3
+- Verschieben von Verbindungen/Ordnern kommt mit Drag & Drop in Phase 4
+- Tastenkürzel F2, Entf, Ctrl+N folgen in Phase 4
+- Knopf „Aus mRemoteNG importieren“ auf der Startseite auf Wunsch entfernt (der Import kommt in Phase 6;
+  wo er dann erscheint, z. B. im Willkommensbildschirm, mit dem Benutzer klären)
+- Knopf Hell/Dunkel zeigt vorerst nur einen Hinweis in der Statusleiste
+- „Zuletzt verwendet“ zeigt noch Platzhalter (die ersten 3 Verbindungen), echte Liste in Phase 4
 - Globale Fehlerbehandlung und Logging (Phase 3)
+
+### Testliste Phase 2
+1. `dotnet test --solution Riftgate.slnx` – alle Tests grün
+2. App starten: leer. Neue Verbindung ohne Ordner anlegen → steht ganz oben
+3. Ordner anlegen, per Rechtsklick „Neue Verbindung hier“, Unterordner anlegen
+4. Bearbeiten: IP ist nur hier sichtbar; Passwort setzen, ändern, entfernen
+5. Duplizieren, Umbenennen, Löschen (Rückfrage), Ordner mit Inhalt löschen schliesst offene Tabs
+6. App neu starten: alles noch da, aufgeklappte Ordner und Seitenleiste wie zuvor
+7. `%AppData%\Riftgate\connections.json` öffnen: kein Passwort im Klartext; `backups\` hat höchstens 5 Dateien
 
 ## Bekannte Probleme
 - **Arbeitslaptop:** Eine Defender-Richtlinie der IT blockiert dort das Starten selbst gebauter `.exe`-Dateien

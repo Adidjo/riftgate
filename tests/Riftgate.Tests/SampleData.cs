@@ -1,12 +1,11 @@
 using Riftgate.Models;
 
-namespace Riftgate.Services;
+namespace Riftgate.Tests;
 
 /// <summary>
-/// Liefert Beispieldaten für Phase 1, damit Baum, Tabs und Startseite etwas anzeigen.
-/// Wird in Phase 2 durch den ConnectionStore (JSON-Speicherung) ersetzt.
+/// Beispieldaten für die Tests: ein Baum ähnlich wie in den Design-Vorlagen.
 /// </summary>
-public static class DummyDataService
+internal static class SampleData
 {
     /// <summary>Erzeugt einen Beispielbaum ähnlich wie in den Design-Vorlagen.</summary>
     public static List<FolderNode> CreateSampleTree() =>

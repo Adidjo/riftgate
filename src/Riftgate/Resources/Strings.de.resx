@@ -554,25 +554,4 @@ Tipp für den nächsten Umzug: Den Export mit Master-Passwort verwenden (folgt i
   <data name="RdpReason_Unexpected" xml:space="preserve">
     <value>Die Verbindung wurde unerwartet getrennt.</value>
   </data>
-  <data name="Main_WelcomeTitle" xml:space="preserve">
-    <value>Willkommen bei Riftgate</value>
-  </data>
-  <data name="Main_WelcomeIntro" xml:space="preserve">
-    <value>Riftgate sammelt alle deine Remotedesktop- und SSH-Verbindungen an einem Ort. So geht's los:</value>
-  </data>
-  <data name="Main_WelcomeStep1" xml:space="preserve">
-    <value>Verbindung anlegen: Name, Host und Benutzer eintragen. Das Passwort schützt Windows für dich.</value>
-  </data>
-  <data name="Main_WelcomeStep2" xml:space="preserve">
-    <value>Mit Ordnern ordnen, z. B. nach Kunde oder Standort. Verbindungen lassen sich per Drag &amp; Drop verschieben.</value>
-  </data>
-  <data name="Main_WelcomeStep3" xml:space="preserve">
-    <value>Doppelklick verbindet: RDP öffnet sich im Tab, SSH in Windows Terminal.</value>
-  </data>
-  <data name="Main_WelcomeShortcuts" xml:space="preserve">
-    <value>Tastenkürzel: Ctrl+N neue Verbindung · Ctrl+F suchen · Ctrl+B Seitenleiste · Ctrl+, Einstellungen</value>
-  </data>
-  <data name="Main_WelcomeFirstConnection" xml:space="preserve">
-    <value>Erste Verbindung anlegen</value>
-  </data>
 </root>

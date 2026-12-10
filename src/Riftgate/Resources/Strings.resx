@@ -660,25 +660,4 @@ Tip for your next move: use the export with a master password (coming in a later
     <value>The connection was closed unexpectedly.</value>
     <comment>Unbekannter Code ohne Text von Windows</comment>
   </data>
-  <data name="Main_WelcomeTitle" xml:space="preserve">
-    <value>Welcome to Riftgate</value>
-  </data>
-  <data name="Main_WelcomeIntro" xml:space="preserve">
-    <value>Riftgate keeps all your remote desktop and SSH connections in one place. Here's how to get started:</value>
-  </data>
-  <data name="Main_WelcomeStep1" xml:space="preserve">
-    <value>Create a connection: enter name, host and user name. Windows protects the password for you.</value>
-  </data>
-  <data name="Main_WelcomeStep2" xml:space="preserve">
-    <value>Use folders to organize, e.g. by customer or site. Move connections with drag &amp; drop.</value>
-  </data>
-  <data name="Main_WelcomeStep3" xml:space="preserve">
-    <value>Double-click to connect: RDP opens in a tab, SSH in Windows Terminal.</value>
-  </data>
-  <data name="Main_WelcomeShortcuts" xml:space="preserve">
-    <value>Shortcuts: Ctrl+N new connection · Ctrl+F search · Ctrl+B sidebar · Ctrl+, settings</value>
-  </data>
-  <data name="Main_WelcomeFirstConnection" xml:space="preserve">
-    <value>Create first connection</value>
-  </data>
 </root>

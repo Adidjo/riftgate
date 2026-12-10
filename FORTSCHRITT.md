@@ -10,7 +10,7 @@ Stand: 10.12.2026
 | 2 | Daten und Sicherheit: Datenmodell, Dialoge, JSON, DPAPI, Backups | ✅ fertig, auf dem privaten Laptop getestet (inkl. Drag & Drop) |
 | 3 | RDP: Einbettung, Status, Resize, Fehlerbehandlung, Logging | ✅ fertig, am echten Server getestet (Windows Server, NLA) |
 | 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH | ✅ fertig, getestet (SSH noch ohne echten SSH-Server) |
-| 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Willkommen, Einstellungen | ✅ fertig (Willkommensbildschirm und Taskleisten-Icon noch nicht vom Benutzer geprüft) |
+| 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Einstellungen (Willkommensbildschirm auf Wunsch entfernt) | ✅ fertig (Taskleisten-Icon noch nicht vom Benutzer geprüft) |
 | 6 | Import/Export: mRemoteNG, verschlüsselter Export, portable Version | offen |
 | 7 | Verteilung: Velopack, GitHub Actions, Releases, README, Lizenz, Webseite | offen |
 
@@ -136,7 +136,8 @@ Stand: 10.12.2026
 - Entscheidungen des Benutzers:
   - Sprachwechsel DE/EN darf einen Neustart brauchen (Knopf „Jetzt neu starten“ in den Einstellungen)
   - Das bisherige XAML-Logo (lila Tor mit leuchtendem Spalt) ist das offizielle Logo
-  - Willkommensbildschirm **ohne** Knopf „Aus mRemoteNG importieren“
+  - **Kein Willkommensbildschirm** (nachträglich am 10.12.2026 entfernt; Abweichung von PROJEKT.md)
+  - **Kein Knopf „Aus mRemoteNG importieren“** (weder auf der Startseite noch anderswo)
   - Titel (Logo, Name, Slogan) **mittig über der Seitenleiste** (folgt Splitter; eingeklappt nur Logo)
   - **Kein** „Log-Ordner öffnen“ und kein Log-Hinweis in der Oberfläche (das Log läuft im Hintergrund weiter)
 - **Hell/Dunkel:** Farben in `Themes/Colors.Dark.xaml` / `Colors.Light.xaml` (gleiche Schlüssel), überall
@@ -151,26 +152,24 @@ Stand: 10.12.2026
   Log-Texte bleiben deutsch. Neue Texte: JSON-Datei + `tools/Add-Strings.ps1`. Tests laufen fest auf Deutsch (`TestCulture`)
 - **Logo:** `Assets/riftgate.svg`, `Assets/riftgate.ico` (16–256 px) als App-Icon; das Icon erzeugt
   `pwsh -STA tools/Build-Icon.ps1` direkt aus dem XAML-Logo in `Themes/Riftgate.xaml` (eine einzige Vorlage)
-- **Willkommensbildschirm:** Solange es keine Verbindung gibt, zeigt die Startseite eine Karte mit drei Schritten,
-  Tastenkürzeln und „Erste Verbindung anlegen“
-- Tests: `SettingsViewModelTests` u. a. (101 Tests insgesamt)
+- ~~Willkommensbildschirm~~: auf Wunsch des Benutzers wieder entfernt. Die Startseite zeigt immer Logo, Slogan,
+  „Neue Verbindung“ und ggf. „Zuletzt verwendet“
+- Tests: `SettingsViewModelTests` u. a. (100 Tests insgesamt, nach Entfernen des Willkommens-Tests)
 
 ### Testliste Phase 5
 1. Sonne / Einstellungen: Dunkel, Hell, Wie Windows → sofort; nach Neustart gleich
 2. Einstellungen → Sprache English → „Jetzt neu starten“ → alles englisch (Menüs, Dialoge, RDP-Meldungen); zurück auf Deutsch
 3. Taskleiste und Alt+Tab zeigen das Riftgate-Icon
-4. Ohne Verbindungen (z. B. `connections.json` kurz wegschieben): Willkommensbildschirm mit „Erste Verbindung anlegen“
 
 ## Offen / als Nächstes
 - **Phase 6 (Import/Export)** beginnen: mRemoteNG-Import, verschlüsselter Export, portable Version
-- Willkommensbildschirm und Taskleisten-Icon vom Benutzer noch prüfen lassen
+- Taskleisten-Icon vom Benutzer noch prüfen lassen
 - SSH an einem echten SSH-Server ausprobieren (Windows Terminal öffnet sich, Passwort dort eingeben)
 - Hinweis aus Phase 3: Lernt man eine Verbindung versehentlich als SSH an, zeigt der Tab nur den Platzhalter
   (so geschehen beim ersten Test mit DC01)
 - Phase 2 am 10.12.2026 auf dem privaten Laptop getestet: alle 47 Unit-Tests grün, Testliste 1–8 vom Benutzer
   bestätigt, connections.json ohne Klartext-Passwort
-- Knopf „Aus mRemoteNG importieren“ auf der Startseite auf Wunsch entfernt (der Import kommt in Phase 6;
-  wo er dann erscheint, mit dem Benutzer klären – nicht im Willkommensbildschirm)
+- Knopf „Aus mRemoteNG importieren“ ist nicht gewünscht. Wie der Import in Phase 6 aufgerufen wird, vorher mit dem Benutzer klären
 
 ### Testliste Phase 2
 1. `dotnet test --solution Riftgate.slnx` – alle Tests grün

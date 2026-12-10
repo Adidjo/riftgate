@@ -77,12 +77,6 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Ob es Kacheln für "Zuletzt verwendet" gibt (sonst wird die Überschrift ausgeblendet).</summary>
     public bool HasRecentConnections => RecentConnections.Count > 0;
 
-    /// <summary>
-    /// True, solange es noch keine einzige Verbindung gibt (z. B. beim ersten Start).
-    /// Dann zeigt die Startseite den Willkommensbildschirm statt der normalen Startseite.
-    /// </summary>
-    public bool HasNoConnections => !AllConnections().Any();
-
     /// <summary>Ob mindestens ein Tab offen ist. Sonst wird die Startseite angezeigt.</summary>
     public bool HasOpenTabs => OpenTabs.Count > 0;
 
@@ -745,7 +739,6 @@ public sealed partial class MainViewModel : ObservableObject
 
         OnPropertyChanged(nameof(SummaryText));
         OnPropertyChanged(nameof(RootFolders));
-        OnPropertyChanged(nameof(HasNoConnections));
 
         // Umbenannte oder gelöschte Verbindungen: Trefferliste der laufenden Suche nachführen
         if (IsSearching)

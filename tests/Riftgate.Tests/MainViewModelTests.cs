@@ -91,30 +91,6 @@ public class MainViewModelTests
     }
 
     [Fact]
-    public void Welcome_ShownOnlyWithoutConnections()
-    {
-        var dialogs = new FakeDialogService();
-        var empty = new MainViewModel([], dialogs, _ => { });
-        Assert.True(empty.HasNoConnections);
-
-        // Nach der ersten Verbindung verschwindet der Willkommensbildschirm (Oberfläche wird benachrichtigt)
-        var changed = false;
-        empty.PropertyChanged += (_, e) => changed |= e.PropertyName == nameof(MainViewModel.HasNoConnections);
-        dialogs.OnEditConnection = editor =>
-        {
-            editor.Name = "erste";
-            editor.Host = "h";
-            return editor.Validate();
-        };
-        empty.NewConnectionCommand.Execute(null);
-        Assert.False(empty.HasNoConnections);
-        Assert.True(changed);
-
-        var vm = CreateViewModel();
-        Assert.False(vm.HasNoConnections);
-    }
-
-    [Fact]
     public void ToggleTheme_SwitchesBetweenDarkAndLightAndIsSaved()
     {
         var vm = CreateViewModel();

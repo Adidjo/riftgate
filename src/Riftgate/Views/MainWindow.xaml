@@ -627,55 +627,9 @@
                         <TextBlock Margin="0,6,0,0" HorizontalAlignment="Center" FontSize="16"
                                    Foreground="{DynamicResource TextSecondaryBrush}" Text="{x:Static res:Strings.App_Slogan}" />
 
-                        <!-- Willkommen (erster Start): kurze Erklärung in drei Schritten, nur solange es keine Verbindung gibt -->
-                        <Border Margin="0,28,0,0" MaxWidth="520" Padding="22,18" CornerRadius="10"
-                                Background="{DynamicResource SurfaceBrush}"
-                                BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
-                                Visibility="{Binding HasNoConnections, Converter={StaticResource BoolToVisibility}}">
-                            <StackPanel>
-                                <TextBlock FontSize="18" FontWeight="SemiBold" Text="{x:Static res:Strings.Main_WelcomeTitle}" />
-                                <TextBlock Margin="0,6,0,14" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
-                                           Text="{x:Static res:Strings.Main_WelcomeIntro}" />
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Style="{StaticResource IconText}" Margin="0,2,12,10" FontSize="15"
-                                               Foreground="{DynamicResource AccentBrush}" Text="&#xE710;" VerticalAlignment="Top" />
-                                    <TextBlock Grid.Row="0" Grid.Column="1" Margin="0,0,0,10" TextWrapping="Wrap"
-                                               Text="{x:Static res:Strings.Main_WelcomeStep1}" />
-                                    <TextBlock Grid.Row="1" Style="{StaticResource IconText}" Margin="0,2,12,10" FontSize="15"
-                                               Foreground="{DynamicResource FolderIconBrush}" Text="&#xE8B7;" VerticalAlignment="Top" />
-                                    <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,0,0,10" TextWrapping="Wrap"
-                                               Text="{x:Static res:Strings.Main_WelcomeStep2}" />
-                                    <TextBlock Grid.Row="2" Style="{StaticResource IconText}" Margin="0,2,12,0" FontSize="15"
-                                               Foreground="{DynamicResource RdpIconBrush}" Text="&#xE7F4;" VerticalAlignment="Top" />
-                                    <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="Wrap"
-                                               Text="{x:Static res:Strings.Main_WelcomeStep3}" />
-                                </Grid>
-                                <TextBlock Margin="0,14,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}"
-                                           Text="{x:Static res:Strings.Main_WelcomeShortcuts}" />
-                            </StackPanel>
-                        </Border>
-
                         <StackPanel Margin="0,28,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
-                            <!-- Beim ersten Start "Erste Verbindung anlegen", danach "Neue Verbindung" -->
-                            <ui:Button Style="{StaticResource AccentButton}" Padding="18,9" Content="{x:Static res:Strings.Main_WelcomeFirstConnection}"
-                                       Command="{Binding NewConnectionCommand}"
-                                       Visibility="{Binding HasNoConnections, Converter={StaticResource BoolToVisibility}}">
-                                <ui:Button.Icon>
-                                    <ui:FontIcon Glyph="&#xE710;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
-                                </ui:Button.Icon>
-                            </ui:Button>
                             <ui:Button Style="{StaticResource AccentButton}" Padding="18,9" Content="{x:Static res:Strings.Main_NewConnection}"
-                                       Command="{Binding NewConnectionCommand}"
-                                       Visibility="{Binding HasNoConnections, Converter={StaticResource InverseBoolToVisibility}}">
+                                       Command="{Binding NewConnectionCommand}">
                                 <ui:Button.Icon>
                                     <ui:FontIcon Glyph="&#xE710;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
                                 </ui:Button.Icon>

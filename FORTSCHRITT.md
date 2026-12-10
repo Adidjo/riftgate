@@ -309,10 +309,13 @@ Stand: 10.12.2026
 ## Offen / als Nächstes
 - ✅ Echter Update-Test am 10.12.2026 vom Benutzer bestätigt: installierte 0.1.0 zeigte „Update 1.0.0
   verfügbar“ und lief nach dem Klick als 1.0.0
-- Optional später: Code-Signierung (Zertifikat), SSH mit Schlüsseldatei
-- Neue Version veröffentlichen: CHANGELOG ergänzen, `git tag vX.Y.Z`, `git push origin vX.Y.Z`
-  (Release-Beschreibung danach mit `gh release edit` oder auf GitHub ergänzen)
-- Später möglich: SSH-Anmeldung mit Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“
+- **Projekt ist fertig** (Stand 10.12.2026): alle Phasen abgeschlossen, Riftgate 1.0.0 öffentlich
+- Updates erreichen die Benutzer nur über ein neues Release. Neue Version veröffentlichen: CHANGELOG ergänzen,
+  `git tag vX.Y.Z`, `git push origin vX.Y.Z` (Release-Beschreibung danach mit `gh release edit` oder auf GitHub)
+- Dependabot schlägt wöchentlich Paket-Updates als Pull Request vor; Sicherheitsupdates prüfen, übernehmen
+  und dann ein neues Release machen, damit sie bei den Benutzern ankommen
+- Optional später: Code-Signierung (Zertifikat, entfernt die SmartScreen-Warnung), SSH-Anmeldung mit
+  Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“
 - **Kein Import aus mRemoteNG** – auf Wunsch des Benutzers komplett gestrichen (10.12.2026)
 
 ### Testliste Phase 2

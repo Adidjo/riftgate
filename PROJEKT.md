@@ -154,8 +154,7 @@ einfach und gut kommentiert. Die App wird später öffentlich zum Download angeb
 ## 9. Für alle verständlich
 
 - Sprachen Deutsch und Englisch (resx), automatisch nach Windows-Sprache, umschaltbar
-- Erster Start: kurzer Willkommensbildschirm mit "Erste Verbindung anlegen" und
-  "Aus mRemoteNG importieren"
+- ~~Erster Start: Willkommensbildschirm~~ – gestrichen (Entscheidung des Benutzers, 10.12.2026)
 - Fehlermeldungen verständlich formulieren, keine technischen Codes ohne Erklärung
 - Vollständig per Tastatur bedienbar, AutomationProperties.Name setzen, Kontraste prüfen
 - Bei Verbindungsfehlern darf die App nie abstürzen
@@ -164,12 +163,8 @@ einfach und gut kommentiert. Die App wird später öffentlich zum Download angeb
 
 ## 10. Import aus mRemoteNG
 
-- confCons.xml einlesen: Ordnerstruktur und Verbindungen (RDP und SSH) übernehmen
-- Passwörter übernehmen, falls möglich. Recherchiere dazu das Dateiformat. mRemoteNG steht
-  unter GPL: nur das Format nachbauen, keinen Code kopieren
-- Nach dem Import eine Zusammenfassung anzeigen (z. B. "42 Verbindungen, 7 Ordner importiert")
-
----
+**Gestrichen** (Entscheidung des Benutzers, 10.12.2026): Es gibt keinen Import aus mRemoteNG.
+$3
 
 ## 11. Verteilung: Download für alle
 
@@ -215,7 +210,6 @@ Riftgate/
     ViewModels/
     Views/         (MainWindow, ConnectionDialog, Startseite, Einstellungen)
     Services/      (ConnectionStore, CredentialProtector, SettingsService, UpdateService)
-    Import/        (MRemoteNgImporter)
     Rdp/           (RdpClientHost, RdpSessionView)
     Resources/     (Strings.de.resx, Strings.en.resx)
     Themes/
@@ -264,8 +258,8 @@ Riftgate/
 3. **RDP:** Einbettung in Tabs, Statusanzeige, Resize, Fehlerbehandlung, Logging
 4. **Komfort:** Drag & Drop, Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH extern
 5. **Feinschliff:** Logo und Icon, Light/Dark-Umschaltung, Deutsch/Englisch,
-   Willkommensbildschirm, Einstellungen
-6. **Import und Export:** mRemoteNG-Import, verschlüsselter Export/Import mit Master-Passwort,
+   Einstellungen (Willkommensbildschirm gestrichen)
+6. **Import und Export:** verschlüsselter Export/Import mit Master-Passwort (kein mRemoteNG-Import),
    portable Version
 7. **Verteilung:** Velopack, GitHub Actions, Releases, README, Lizenz, Download-Webseite
 

@@ -42,7 +42,7 @@ Die vollständige Spezifikation steht in **PROJEKT.md**, der aktuelle Stand in *
 - Atomar speichern (temp-Datei, dann ersetzen), 5 Backups, `schemaVersion` im JSON.
 - Keine Telemetrie. Ausser der Update-Prüfung werden keine Daten übertragen.
 - Deutsch/Englisch über resx, vollständig per Tastatur bedienbar, `AutomationProperties.Name` setzen.
-- mRemoteNG ist GPL: nur das Dateiformat nachbauen, keinen Code kopieren.
+- Kein Import aus mRemoteNG (vom Benutzer gestrichen). Kein Code aus mRemoteNG übernehmen (GPL).
 - Alles, was für Build und Release nötig ist, gehört ins Repository oder in die GitHub Secrets.
 
 ## Arbeitsweise

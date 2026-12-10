@@ -11,7 +11,7 @@ Stand: 10.12.2026
 | 3 | RDP: Einbettung, Status, Resize, Fehlerbehandlung, Logging | ✅ fertig, am echten Server getestet (Windows Server, NLA) |
 | 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH | ✅ fertig, getestet (SSH noch ohne echten SSH-Server) |
 | 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Einstellungen (Willkommensbildschirm auf Wunsch entfernt) | ✅ fertig, vom Benutzer getestet (inkl. Taskleisten-Icon) |
-| 6 | Import/Export: mRemoteNG, verschlüsselter Export, portable Version | offen |
+| 6 | Import/Export: verschlüsselter Export/Import, portable Version (kein mRemoteNG-Import) | offen |
 | 7 | Verteilung: Velopack, GitHub Actions, Releases, README, Lizenz, Webseite | offen |
 
 ## Erledigt (Phase 1)
@@ -96,7 +96,7 @@ Stand: 10.12.2026
   14 Tage aufbewahrt, nie Passwörter. Globale Fehlerbehandlung: UI-Fehler werden geloggt und gemeldet, App läuft weiter
 - SSH-Tabs zeigten bis Phase 4 einen Platzhalter (seit Phase 4: SSH extern in Windows Terminal)
 - Tests: `RdpDisconnectReasonsTests`, `SessionTabTests` (57 Tests insgesamt)
-- Noch nicht: Skalierung (DPI) an den Server weitergeben – bei hoher Windows-Skalierung wirkt der Remote-Desktop klein
+- Skalierung: vom Benutzer am 10.12.2026 geprüft – passt
 
 ### Testliste Phase 3
 1. RDP-Verbindung mit gespeichertem Passwort öffnen → Balken „Verbinde …“, dann Desktop im Tab
@@ -162,13 +162,13 @@ Stand: 10.12.2026
 3. Taskleiste und Alt+Tab zeigen das Riftgate-Icon
 
 ## Offen / als Nächstes
-- **Phase 6 (Import/Export)** beginnen: mRemoteNG-Import, verschlüsselter Export, portable Version
+- **Phase 6 (Import/Export)** beginnen: verschlüsselter Export/Import mit Master-Passwort, portable Version
 - SSH an einem echten SSH-Server ausprobieren (Windows Terminal öffnet sich, Passwort dort eingeben)
 - Hinweis aus Phase 3: Lernt man eine Verbindung versehentlich als SSH an, zeigt der Tab nur den Platzhalter
   (so geschehen beim ersten Test mit DC01)
 - Phase 2 am 10.12.2026 auf dem privaten Laptop getestet: alle 47 Unit-Tests grün, Testliste 1–8 vom Benutzer
   bestätigt, connections.json ohne Klartext-Passwort
-- Knopf „Aus mRemoteNG importieren“ ist nicht gewünscht. Wie der Import in Phase 6 aufgerufen wird, vorher mit dem Benutzer klären
+- **Kein Import aus mRemoteNG** – auf Wunsch des Benutzers komplett gestrichen (10.12.2026)
 
 ### Testliste Phase 2
 1. `dotnet test --solution Riftgate.slnx` – alle Tests grün

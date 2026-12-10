@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- Version vorerst fest; ab Phase 7 kommt sie aus dem Git-Tag -->
+    <!-- Version für lokale Builds. Releases bekommen sie aus dem Git-Tag (tools/Build-Release.ps1 -Version, -p:Version=...) -->
     <Version>0.1.0</Version>
     <Authors>Riftgate</Authors>
     <Product>Riftgate</Product>

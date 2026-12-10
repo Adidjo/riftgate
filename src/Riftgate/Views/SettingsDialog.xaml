@@ -91,6 +91,17 @@
 
             <Separator Margin="0,18" Background="{DynamicResource DividerBrush}" />
 
+            <!-- ===== Updates: nur die Liste der Releases auf GitHub wird abgerufen, keine Daten gesendet ===== -->
+            <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_UpdatesHeader}" />
+            <CheckBox Content="{x:Static res:Strings.Settings_CheckForUpdates}" IsChecked="{Binding CheckForUpdatesOnStart}" />
+            <ui:Button Margin="0,10,0,0" Content="{x:Static res:Strings.Settings_CheckNow}" Command="{Binding CheckForUpdatesCommand}">
+                <ui:Button.Icon>
+                    <ui:FontIcon Glyph="&#xE895;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
+                </ui:Button.Icon>
+            </ui:Button>
+
+            <Separator Margin="0,18" Background="{DynamicResource DividerBrush}" />
+
             <!-- ===== Info ===== -->
             <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_InfoHeader}" />
             <StackPanel Orientation="Horizontal">

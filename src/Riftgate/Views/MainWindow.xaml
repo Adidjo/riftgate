@@ -665,6 +665,17 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12"
                            Foreground="{DynamicResource TextMutedBrush}" Text="{Binding VersionText}" />
+                <!-- Dezenter Hinweis, nur wenn beim Start ein Update gefunden wurde. Installiert wird erst nach Klick. -->
+                <ui:Button DockPanel.Dock="Right" Margin="0,0,12,0" Padding="8,2" FontSize="12"
+                           Style="{StaticResource AccentButton}"
+                           Content="{Binding UpdateAvailableText}" Command="{Binding InstallUpdateCommand}"
+                           ToolTip="{x:Static res:Strings.Update_HintTooltip}"
+                           AutomationProperties.Name="{Binding UpdateAvailableText}"
+                           Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVisibility}}">
+                    <ui:Button.Icon>
+                        <ui:FontIcon Glyph="&#xE896;" FontFamily="{StaticResource IconFontFamily}" FontSize="12" />
+                    </ui:Button.Icon>
+                </ui:Button>
                 <StackPanel Orientation="Horizontal" TextElement.FontSize="12">
                     <Ellipse Width="7" Height="7" Margin="0,0,8,0" VerticalAlignment="Center"
                              Fill="{DynamicResource OnlineBrush}"

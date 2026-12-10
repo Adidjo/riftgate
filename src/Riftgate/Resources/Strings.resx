@@ -871,4 +871,48 @@ File: {1}</value>
   <data name="MasterPwDlg_WrongPassword" xml:space="preserve">
     <value>The master password is wrong (or the file was changed). Please try again.</value>
   </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Update_AvailableHint" xml:space="preserve">
+    <value>Update {0} available</value>
+    <comment>{0} = neue Version</comment>
+  </data>
+  <data name="Update_HintTooltip" xml:space="preserve">
+    <value>Download and install the new version (Riftgate restarts)</value>
+  </data>
+  <data name="Update_InstallQuestion" xml:space="preserve">
+    <value>Riftgate {0} is available (installed: {1}).
+
+Install now? Riftgate downloads the update, closes and restarts. Your connections and settings are kept.</value>
+    <comment>{0} = neue Version, {1} = installierte Version</comment>
+  </data>
+  <data name="Update_OpenSessionsWarning" xml:space="preserve">
+    <value>Open connections will be disconnected.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Update_InstallFailed" xml:space="preserve">
+    <value>The update could not be installed. Please try again later or download the new version from the Riftgate website.</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Riftgate {0} is up to date.</value>
+    <comment>{0} = installierte Version</comment>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>Updates only work in the installed version of Riftgate (not in a development build).</value>
+  </data>
+  <data name="Update_CheckFailed" xml:space="preserve">
+    <value>Could not check for updates. Is there an internet connection?</value>
+  </data>
+  <data name="Settings_UpdatesHeader" xml:space="preserve">
+    <value>UPDATES</value>
+  </data>
+  <data name="Settings_CheckForUpdates" xml:space="preserve">
+    <value>Check for updates at startup</value>
+  </data>
+  <data name="Settings_CheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
 </root>

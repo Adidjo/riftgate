@@ -1,0 +1,37 @@
+# Bei einem Versions-Tag (z. B. v1.2.0): testen, für x64 und ARM64 bauen, mit Velopack packen
+# und als GitHub Release veröffentlichen (Setup.exe und Update-Pakete).
+#
+# Neues Release:   git tag v1.2.0   und   git push origin v1.2.0
+# Optionale Code-Signierung: Secrets SIGN_CERT_BASE64 (PFX als Base64) und SIGN_CERT_PASSWORD anlegen.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # nötig, um das Release anzulegen und die Dateien hochzuladen
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Tests
+        run: dotnet test --solution Riftgate.slnx -c Release
+
+      - name: Bauen, packen und veröffentlichen
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIGN_CERT_BASE64: ${{ secrets.SIGN_CERT_BASE64 }}
+          SIGN_CERT_PASSWORD: ${{ secrets.SIGN_CERT_PASSWORD }}
+        run: |
+          # Version aus dem Tag: "v1.2.0" → "1.2.0" (das Skript prüft das Format)
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          ./tools/Build-Release.ps1 -Version $version -Upload -RepoUrl 'https://github.com/${{ github.repository }}'

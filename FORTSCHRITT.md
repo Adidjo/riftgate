@@ -14,7 +14,8 @@ Stand: 10.12.2026
 | 5b | SSH im Tab: SSH.NET + xterm.js in WebView2, Server-Schlüssel prüfen (ersetzt SSH extern) | ✅ fertig, vom Benutzer getestet (echter SSH-Server) |
 | 6a | Export/Import mit Master-Passwort, „Auf neuen PC umziehen“ (kein mRemoteNG-Import) | ✅ fertig, vom Benutzer getestet |
 | 6b | ~~Portable Version~~ | ❌ vom Benutzer gestrichen (10.12.2026) |
-| 7 | Verteilung: Velopack, GitHub Actions, Releases, README, Lizenz, Webseite | offen |
+| 7a | Installation und Updates (Velopack), Build/Tests/Release auf GitHub Actions | ✅ fertig, vom Benutzer getestet (Update-Test erst nach dem ersten Release) |
+| 7b | README, Lizenz (MIT), SECURITY, CHANGELOG, Download-Webseite, Dependabot | offen |
 
 ## Erledigt (Phase 1)
 - Git-Repository, `global.json` (SDK 10.0.405, Test-Runner Microsoft.Testing.Platform), `.gitignore`, `.gitattributes`
@@ -238,8 +239,46 @@ Stand: 10.12.2026
 - **Portable Version gestrichen** (Wunsch des Benutzers): wird nicht gebraucht. Phase 6 ist damit abgeschlossen
 - Master-Passwort beim Export vergessen = Datei nicht mehr lesbar, keine Wiederherstellung (so gewollt)
 
+## Phase 7a (Installation, Updates, GitHub Actions) – am 10.12.2026 vom Benutzer getestet, funktioniert
+- Entscheidungen des Benutzers: Lizenz **MIT**; Phase 7 in 7a und 7b geteilt; das Repository ist noch **privat**,
+  der Benutzer stellt es am Ende von 7b selbst auf öffentlich (vorher funktionieren Downloads und Updates
+  für andere nicht)
+- **Velopack 1.2.161** (Paket) und `vpk` 1.2.161 als lokales Tool (`dotnet-tools.json`, `dotnet tool restore`)
+- `Program.cs`: `VelopackApp.Build().Run()` als Erstes
+- `Services/UpdateService` (`IUpdateService`, `VelopackUpdateService`): Releases von
+  `github.com/Adidjo/riftgate`; einzige Netzwerkverbindung der App, keine Daten gesendet. In einer
+  Entwicklungsversion (nicht installiert) wird nicht gesucht
+- Beim Start still im Hintergrund suchen (abschaltbar), bei einem Fund dezenter Knopf „Update x.y.z verfügbar“
+  in der Statusleiste. Installieren erst nach Klick und Rückfrage (Warnung bei offenen Verbindungen); vorher
+  Einstellungen speichern und Sitzungen trennen, dann Neustart
+- Einstellungen: Bereich „Updates“ mit „Beim Start nach Updates suchen“ und „Jetzt suchen“ (mit Rückmeldung)
+- `settings.json`: neues Feld `checkForUpdates` (Standard true)
+- `tools/Build-Release.ps1`: `dotnet publish` self-contained für win-x64 und win-arm64, `vpk pack` (eigener
+  Kanal pro Architektur, keine portable ZIP), optional Delta zum letzten Release, Upload als GitHub Release.
+  Optionale Code-Signierung über die Secrets `SIGN_CERT_BASE64` / `SIGN_CERT_PASSWORD`. Lokal ausprobiert:
+  `Riftgate-win-x64-Setup.exe` (88 MB) entsteht, ARM64 lässt sich veröffentlichen
+- `.github/workflows/ci.yml`: Build und Tests bei jedem Push/PR; `release.yml`: bei Tag `v*` testen, bauen,
+  packen, veröffentlichen
+- Version: lokal 0.1.0 aus `Directory.Build.props`, im Release aus dem Git-Tag
+- Hinweis: Velopack installiert nach `%LocalAppData%\Riftgate`; dort liegt auch der WebView2-Zwischenspeicher
+  (wird bei der Deinstallation mit entfernt). Verbindungen und Einstellungen bleiben in `%AppData%\Riftgate`
+- Tests: `UpdateTests` (139 Tests insgesamt)
+
+### Testliste Phase 7a
+1. `pwsh tools/Build-Release.ps1 -Version 0.1.0 -Runtimes win-x64` → `artifacts\releases\win-x64\Riftgate-win-x64-Setup.exe`
+2. Setup starten → installiert ohne Adminrechte, Riftgate startet; Startmenü- und Desktop-Verknüpfung da;
+   Verbindungen von vorher sind da (gleicher Datenordner)
+3. Einstellungen → „Updates“: Häkchen abschalten/einschalten bleibt nach Neustart erhalten
+4. „Jetzt suchen“ → Meldung (solange das Repository privat ist bzw. es kein Release gibt: „hat nicht geklappt“)
+5. Aus Visual Studio / `dotnet run` gestartet: „Jetzt suchen“ → „nur in der installierten Version“
+6. Windows-Einstellungen → Apps → Riftgate deinstallieren → Verbindungen in `%AppData%\Riftgate` bleiben
+7. Echter Update-Test erst nach dem ersten Release (nach 7b, Repository öffentlich): v0.1.0 installieren,
+   Tag v0.1.1 pushen → Hinweis in der Statusleiste → Klick → Riftgate startet in 0.1.1
+
 ## Offen / als Nächstes
-- **Phase 7 (Verteilung/Release)**: ohne portable ZIP
+- **Phase 7a testen** (Testliste oben), danach Commit
+- **Phase 7b**: README (DE/EN), LICENSE (MIT), SECURITY.md, CHANGELOG.md, Download-Webseite (GitHub Pages),
+  Dependabot; danach stellt der Benutzer das Repository auf öffentlich
 - Später möglich: SSH-Anmeldung mit Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“
 - **Kein Import aus mRemoteNG** – auf Wunsch des Benutzers komplett gestrichen (10.12.2026)
 

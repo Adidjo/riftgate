@@ -160,6 +160,7 @@ public sealed partial class MainViewModel : ObservableObject
         Theme = settings.Theme;
         Language = LanguageService.Normalize(settings.Language);
         ActiveLanguage = Language;
+        CheckForUpdatesOnStart = settings.CheckForUpdates;
 
         var expanded = settings.ExpandedFolderIds.ToHashSet();
         foreach (var folder in AllFolders())
@@ -187,6 +188,7 @@ public sealed partial class MainViewModel : ObservableObject
         settings.IsSidebarExpanded = IsSidebarExpanded;
         settings.Theme = Theme;
         settings.Language = Language;
+        settings.CheckForUpdates = CheckForUpdatesOnStart;
         settings.ExpandedFolderIds = [.. AllFolders().Where(f => f.IsExpanded).Select(f => f.Model.Id)];
         settings.RecentConnectionIds = [.. RecentConnections.Select(c => c.Model.Id)];
     }
@@ -574,6 +576,115 @@ public sealed partial class MainViewModel : ObservableObject
             CloseTab(tab);
         }
     }
+
+    // ===== Updates (Hinweis in der Statusleiste, Einstellungen → Updates) =====
+
+    private IUpdateService? _updates;
+
+    /// <summary>Beim Start im Hintergrund nach Updates suchen (in den Einstellungen abschaltbar).</summary>
+    [ObservableProperty]
+    public partial bool CheckForUpdatesOnStart { get; set; } = true;
+
+    /// <summary>Gefundene neue Version (z. B. "1.2.0") oder null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsUpdateAvailable), nameof(UpdateAvailableText))]
+    public partial string? AvailableUpdateVersion { get; private set; }
+
+    /// <summary>Zeigt den dezenten Hinweis "Update verfügbar" in der Statusleiste.</summary>
+    public bool IsUpdateAvailable => AvailableUpdateVersion is not null;
+
+    /// <summary>Text des Hinweises, z. B. "Update 1.2.0 verfügbar".</summary>
+    public string UpdateAvailableText =>
+        AvailableUpdateVersion is null ? string.Empty : Format(Strings.Update_AvailableHint, AvailableUpdateVersion);
+
+    /// <summary>Während das Update heruntergeladen wird (Knöpfe gesperrt).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstallUpdateCommand), nameof(CheckForUpdatesCommand))]
+    public partial bool IsUpdating { get; private set; }
+
+    /// <summary>Setzt den Dienst für Updates (in der App Velopack, in Tests ein Ersatz).</summary>
+    public void UseUpdateService(IUpdateService updates) => _updates = updates;
+
+    /// <summary>
+    /// Beim Start: still im Hintergrund nach Updates suchen (wenn eingeschaltet). Es erscheint kein
+    /// Fenster, nur bei einem Fund der Hinweis in der Statusleiste. Installiert wird erst nach Klick.
+    /// </summary>
+    public async Task CheckForUpdatesInBackgroundAsync()
+    {
+        if (!CheckForUpdatesOnStart || _updates is null)
+        {
+            return;
+        }
+
+        if (await _updates.CheckAsync() == UpdateCheckResult.Available)
+        {
+            AvailableUpdateVersion = _updates.AvailableVersion;
+        }
+    }
+
+    /// <summary>"Jetzt nach Updates suchen" in den Einstellungen: mit Rückmeldung in jedem Fall.</summary>
+    [RelayCommand(CanExecute = nameof(CanUseUpdates))]
+    public async Task CheckForUpdatesAsync()
+    {
+        if (_updates is null)
+        {
+            return;
+        }
+
+        switch (await _updates.CheckAsync())
+        {
+            case UpdateCheckResult.Available:
+                AvailableUpdateVersion = _updates.AvailableVersion;
+                await InstallUpdateAsync();
+                break;
+            case UpdateCheckResult.UpToDate:
+                _dialogs.ShowMessage(Strings.Update_Title, Format(Strings.Update_UpToDate, GetAppVersion()));
+                break;
+            case UpdateCheckResult.NotInstalled:
+                _dialogs.ShowMessage(Strings.Update_Title, Strings.Update_NotInstalled);
+                break;
+            default:
+                _dialogs.ShowMessage(Strings.Update_Title, Strings.Update_CheckFailed);
+                break;
+        }
+    }
+
+    /// <summary>Klick auf den Hinweis: nachfragen, herunterladen, Riftgate beenden, installieren, neu starten.</summary>
+    [RelayCommand(CanExecute = nameof(CanUseUpdates))]
+    public async Task InstallUpdateAsync()
+    {
+        if (_updates is null || AvailableUpdateVersion is null)
+        {
+            return;
+        }
+
+        var message = Format(Strings.Update_InstallQuestion, AvailableUpdateVersion, GetAppVersion());
+        if (OpenTabs.Count > 0)
+        {
+            message += "\n\n" + Strings.Update_OpenSessionsWarning;
+        }
+
+        if (!_dialogs.Confirm(Strings.Update_Title, message, Strings.Update_Install))
+        {
+            return;
+        }
+
+        IsUpdating = true;
+        try
+        {
+            // Kehrt nur zurück, wenn etwas schiefgegangen ist (sonst startet Riftgate neu)
+            if (!await _updates.DownloadAndRestartAsync())
+            {
+                _dialogs.ShowMessage(Strings.Update_Title, Strings.Update_InstallFailed);
+            }
+        }
+        finally
+        {
+            IsUpdating = false;
+        }
+    }
+
+    private bool CanUseUpdates() => !IsUpdating;
 
     // ===== Export und Import (Einstellungen → Daten & Umzug) =====
 

@@ -760,4 +760,45 @@ Datei: {1}</value>
   <data name="MasterPwDlg_WrongPassword" xml:space="preserve">
     <value>Das Master-Passwort ist falsch (oder die Datei wurde verändert). Bitte nochmals versuchen.</value>
   </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Update_AvailableHint" xml:space="preserve">
+    <value>Update {0} verfügbar</value>
+  </data>
+  <data name="Update_HintTooltip" xml:space="preserve">
+    <value>Neue Version herunterladen und installieren (Riftgate startet neu)</value>
+  </data>
+  <data name="Update_InstallQuestion" xml:space="preserve">
+    <value>Riftgate {0} ist verfügbar (installiert: {1}).
+
+Jetzt installieren? Riftgate lädt das Update herunter, beendet sich und startet neu. Verbindungen und Einstellungen bleiben erhalten.</value>
+  </data>
+  <data name="Update_OpenSessionsWarning" xml:space="preserve">
+    <value>Offene Verbindungen werden dabei getrennt.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Installieren</value>
+  </data>
+  <data name="Update_InstallFailed" xml:space="preserve">
+    <value>Das Update konnte nicht installiert werden. Bitte später nochmals versuchen oder die neue Version von der Riftgate-Webseite herunterladen.</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Riftgate {0} ist aktuell.</value>
+  </data>
+  <data name="Update_NotInstalled" xml:space="preserve">
+    <value>Updates gibt es nur in der installierten Version von Riftgate (nicht in einer Entwicklungsversion).</value>
+  </data>
+  <data name="Update_CheckFailed" xml:space="preserve">
+    <value>Die Suche nach Updates hat nicht geklappt. Besteht eine Internetverbindung?</value>
+  </data>
+  <data name="Settings_UpdatesHeader" xml:space="preserve">
+    <value>UPDATES</value>
+  </data>
+  <data name="Settings_CheckForUpdates" xml:space="preserve">
+    <value>Beim Start nach Updates suchen</value>
+  </data>
+  <data name="Settings_CheckNow" xml:space="preserve">
+    <value>Jetzt suchen</value>
+  </data>
 </root>

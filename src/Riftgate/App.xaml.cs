@@ -53,12 +53,20 @@ public partial class App : Application
                 // Sofort speichern, damit die Wahl auch erhalten bleibt, wenn die App nicht normal beendet wird
                 SaveSettings();
             }
-            else if (args.PropertyName == nameof(MainViewModel.Language))
+            else if (args.PropertyName is nameof(MainViewModel.Language) or nameof(MainViewModel.CheckForUpdatesOnStart))
             {
                 SaveSettings();
             }
         };
         _viewModel.RestartRequested += (_, _) => Restart();
+
+        // Updates über GitHub Releases (Velopack). Vor dem Neustart für ein Update wie beim normalen
+        // Beenden: Einstellungen speichern und alle Sitzungen sauber trennen.
+        _viewModel.UseUpdateService(new VelopackUpdateService(() =>
+        {
+            SaveSettings();
+            _viewModel.CloseAllTabs();
+        }));
 
         MainWindow = new MainWindow(_viewModel);
         MainWindow.Closing += (_, _) =>
@@ -72,6 +80,9 @@ public partial class App : Application
         MainWindow.Show();
 
         ShowLoadNotices(loadResult);
+
+        // Erst nach dem Anzeigen und still im Hintergrund: Der Start wird dadurch nicht langsamer
+        _ = _viewModel.CheckForUpdatesInBackgroundAsync();
     }
 
     /// <summary>

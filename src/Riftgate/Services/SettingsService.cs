@@ -26,6 +26,9 @@ public sealed class AppSettings
 
     /// <summary>IDs der zuletzt geöffneten Verbindungen, die neueste zuerst (für die Startseite).</summary>
     public List<Guid> RecentConnectionIds { get; set; } = [];
+
+    /// <summary>Beim Start im Hintergrund nach Updates suchen (Standard: ja).</summary>
+    public bool CheckForUpdates { get; set; } = true;
 }
 
 /// <summary>

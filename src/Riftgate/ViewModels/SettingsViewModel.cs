@@ -26,6 +26,16 @@ public sealed class SettingsViewModel : ObservableObject
     /// <summary>"Importieren …" (Daten &amp; Umzug).</summary>
     public IAsyncRelayCommand ImportCommand => _main.ImportConnectionsCommand;
 
+    /// <summary>"Beim Start nach Updates suchen" (wird sofort gespeichert).</summary>
+    public bool CheckForUpdatesOnStart
+    {
+        get => _main.CheckForUpdatesOnStart;
+        set => _main.CheckForUpdatesOnStart = value;
+    }
+
+    /// <summary>"Jetzt nach Updates suchen".</summary>
+    public IAsyncRelayCommand CheckForUpdatesCommand => _main.CheckForUpdatesCommand;
+
     /// <summary>Versionsanzeige, z. B. "Riftgate 0.1.0".</summary>
     public string VersionText => _main.VersionText;
 

@@ -28,9 +28,13 @@ internal sealed class FakeDialogService : IDialogService
     /// <summary>Alle gestellten Rückfragen (Titel und ob "Abbrechen" vorausgewählt war).</summary>
     public List<(string Title, bool CancelIsDefault)> AskedConfirmations { get; } = [];
 
+    /// <summary>Texte aller Sicherheitsabfragen.</summary>
+    public List<string> ConfirmMessages { get; } = [];
+
     public bool Confirm(string title, string message, string confirmText, bool cancelIsDefault = false)
     {
         AskedConfirmations.Add((title, cancelIsDefault));
+        ConfirmMessages.Add(message);
         return ConfirmAnswer;
     }
 

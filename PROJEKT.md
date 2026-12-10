@@ -163,7 +163,8 @@ einfach und gut kommentiert. Die App wird später öffentlich zum Download angeb
 ## 10. Import aus mRemoteNG
 
 **Gestrichen** (Entscheidung des Benutzers, 10.12.2026): Es gibt keinen Import aus mRemoteNG.
-$3
+
+---
 
 ## 11. Verteilung: Download für alle
 
@@ -192,7 +193,7 @@ $3
 **Projekt öffentlich machen**
 - README auf Deutsch und Englisch mit Logo, Screenshots, Download-Link und
   Systemanforderungen (Windows 10/11, x64/ARM64)
-- LICENSE (frag mich vorher: MIT oder GPL-3.0)
+- LICENSE: MIT (Entscheidung des Benutzers, 10.12.2026)
 - SECURITY.md (wie man Sicherheitslücken meldet), CHANGELOG.md
 - Download-Webseite mit GitHub Pages: Logo, Slogan, Screenshot, Funktionen und
   ein Button zum neuesten Release. Im gleichen Stil wie die App

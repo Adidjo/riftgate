@@ -1,0 +1,63 @@
+<UserControl x:Class="Riftgate.Rdp.RdpSessionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             Loaded="View_Loaded"
+             Unloaded="View_Unloaded">
+    <!-- Eine RDP-Sitzung. DataContext ist ein SessionTabViewModel.
+         Hinweis: Über einem WindowsFormsHost kann WPF nichts zeichnen ("Airspace"). Darum steht
+         der Verbindungsbalken in einer eigenen Zeile, und im getrennten Zustand wird das
+         RDP-Control ausgeblendet und stattdessen eine WPF-Meldung gezeigt. -->
+    <Grid Background="{StaticResource SessionBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Balken während des Verbindungsaufbaus -->
+        <Border Grid.Row="0" Padding="12,6" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1"
+                Visibility="{Binding IsConnecting, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Orientation="Horizontal">
+                <ui:ProgressRing Width="14" Height="14" IsIndeterminate="True" Margin="0,0,10,0" />
+                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"
+                           Text="{Binding StatusLine}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Das RDP-Control (Windows Forms im WindowsFormsHost). Sichtbar beim Verbinden und verbunden. -->
+        <WindowsFormsHost x:Name="Host" Grid.Row="1"
+                          SizeChanged="Host_SizeChanged"
+                          AutomationProperties.Name="Remotedesktop-Sitzung"
+                          Visibility="{Binding IsDisconnected, Converter={StaticResource InverseBoolToVisibility}}" />
+
+        <!-- Getrennt: Meldung und "Erneut verbinden" -->
+        <StackPanel Grid.Row="1" MaxWidth="520" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Visibility="{Binding IsDisconnected, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock HorizontalAlignment="Center" FontSize="40">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource IconText}">
+                        <!-- Getrennt-Symbol, bei Fehlern als Warnung -->
+                        <Setter Property="Text" Value="&#xE8CD;" />
+                        <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                <Setter Property="Text" Value="&#xE7BA;" />
+                                <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <TextBlock Margin="0,14,0,0" HorizontalAlignment="Center" FontSize="18" FontWeight="SemiBold"
+                       Text="{Binding Title}" />
+            <TextBlock Margin="0,8,0,0" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Message}" />
+            <ui:Button Margin="0,20,0,0" HorizontalAlignment="Center" Style="{StaticResource AccentButton}"
+                       Content="Erneut verbinden" Command="{Binding ReconnectCommand}"
+                       AutomationProperties.Name="Erneut verbinden" />
+            <TextBlock x:Name="LogHint" Margin="0,18,0,0" HorizontalAlignment="Center" FontSize="12"
+                       TextAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

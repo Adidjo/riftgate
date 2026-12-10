@@ -3,7 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using Riftgate.Interop;
 using Riftgate.ViewModels;
 using Wpf.Ui.Controls;
 
@@ -31,6 +33,63 @@ public partial class MainWindow : FluentWindow
 
         _viewModel.PropertyChanged += ViewModel_PropertyChanged;
         ApplySidebarWidth();
+    }
+
+    /// <summary>
+    /// Jeder Mausklick auf die WPF-Oberfläche (Seitenleiste, Tabs, Titelleiste ...) holt den
+    /// Windows-Tastaturfokus zurück ins Hauptfenster.
+    /// </summary>
+    /// <remarks>
+    /// Hintergrund: Die RDP-Sitzung ist ein eigenes Windows-Fenster im Hauptfenster. Hat sie einmal
+    /// den Fokus, behält sie ihn, auch wenn man daneben in WPF klickt – und schickt die Windows-Taste
+    /// weiter an den Server. Klicks in die Sitzung selbst landen gar nicht hier (sie gehen direkt an
+    /// das RDP-Fenster), darum betrifft das nur Klicks ausserhalb der Sitzung.
+    /// </remarks>
+    protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseDown(e);
+        TakeKeyboardFromSession();
+    }
+
+    /// <summary>
+    /// Klicks auf die Titelleiste sind für Windows "Fensterrahmen" (Non-Client-Bereich) und kommen
+    /// nicht als WPF-Mausereignis an. Darum hier direkt die Windows-Nachrichten abfangen.
+    /// </summary>
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(WindowMessageHook);
+    }
+
+    private IntPtr WindowMessageHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg is NativeMethods.WM_NCLBUTTONDOWN or NativeMethods.WM_NCRBUTTONDOWN)
+        {
+            TakeKeyboardFromSession();
+        }
+
+        // Nachricht nie als erledigt markieren: Verschieben, Maximieren usw. sollen normal funktionieren
+        return IntPtr.Zero;
+    }
+
+    /// <summary>
+    /// Holt die Tastatur aus einer RDP-Sitzung zurück ins Hauptfenster, damit z. B. die
+    /// Windows-Taste wieder auf diesem PC wirkt.
+    /// </summary>
+    private void TakeKeyboardFromSession()
+    {
+        // WPF merkt sich die Sitzung (WindowsFormsHost) als zuletzt fokussiertes Element und würde
+        // ihr den Fokus sofort zurückgeben. Darum zuerst diese Erinnerung löschen.
+        if (Keyboard.FocusedElement is HwndHost)
+        {
+            Keyboard.ClearFocus();
+        }
+
+        var windowHandle = new WindowInteropHelper(this).Handle;
+        if (windowHandle != IntPtr.Zero && NativeMethods.GetFocus() != windowHandle)
+        {
+            NativeMethods.SetFocus(windowHandle);
+        }
     }
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)

@@ -9,7 +9,7 @@ using Wpf.Ui.Appearance;
 namespace Riftgate;
 
 /// <summary>
-/// Die WPF-Anwendung. Richtet beim Start das Theme ein, lädt Verbindungen und Einstellungen
+/// Die WPF-Anwendung. Startet das Log, richtet das Theme ein, lädt Verbindungen und Einstellungen
 /// und öffnet das Hauptfenster.
 /// </summary>
 public partial class App : Application
@@ -22,6 +22,11 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Log und globale Fehlerbehandlung zuerst, damit auch Startfehler festgehalten werden
+        Log.Initialize(Path.Combine(AppPaths.DataDirectory, "logs"));
+        Log.Info($"Riftgate {typeof(App).Assembly.GetName().Version} gestartet, Windows {Environment.OSVersion.Version}");
+        RegisterGlobalErrorHandlers();
 
         // Akzentfarbe von WPF-UI auf unser Violett-Blau setzen (wirkt z. B. auf "Primary"-Buttons)
         var accent = (Color)FindResource("AccentColor");
@@ -40,7 +45,14 @@ public partial class App : Application
         _viewModel.ApplySettings(_settings);
 
         MainWindow = new MainWindow(_viewModel);
-        MainWindow.Closing += (_, _) => SaveSettings();
+        MainWindow.Closing += (_, _) =>
+        {
+            SaveSettings();
+
+            // Alle Sitzungen sauber trennen, bevor das Fenster verschwindet
+            _viewModel.CloseAllTabs();
+            Log.Info("Riftgate beendet");
+        };
         MainWindow.Show();
 
         ShowLoadNotices(loadResult);
@@ -61,9 +73,44 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Einstellungen sind nicht kritisch: Beim Beenden nicht mit einer Fehlermeldung stören.
-            // Ab Phase 3 wird so etwas ins Log geschrieben.
+            // Einstellungen sind nicht kritisch: Beim Beenden nicht mit einer Fehlermeldung stören, nur loggen
+            Log.Warn("Einstellungen konnten nicht gespeichert werden", ex);
         }
+    }
+
+    /// <summary>
+    /// Fängt Fehler ab, die sonst die App beenden würden: loggen und (wenn möglich) weiterlaufen.
+    /// </summary>
+    private void RegisterGlobalErrorHandlers()
+    {
+        // Fehler im UI-Thread: loggen, verständlich melden, App läuft weiter
+        DispatcherUnhandledException += (_, args) =>
+        {
+            Log.Error("Unerwarteter Fehler", args.Exception);
+            args.Handled = true;
+            try
+            {
+                _dialogs.ShowMessage(
+                    "Unerwarteter Fehler",
+                    "In Riftgate ist ein unerwarteter Fehler aufgetreten. Die App läuft weiter.\n\n" +
+                    $"Details stehen im Log:\n{Log.Directory}");
+            }
+            catch (Exception dialogError)
+            {
+                Log.Error("Fehlermeldung konnte nicht angezeigt werden", dialogError);
+            }
+        };
+
+        // Fehler in anderen Threads: hier lässt sich das Beenden nicht verhindern, aber der Grund landet im Log
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+            Log.Error("Schwerer Fehler, die App wird beendet", args.ExceptionObject as Exception);
+
+        // Nicht beobachtete Fehler in Tasks: nur loggen
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            Log.Error("Unbeobachteter Fehler in einer Hintergrundaufgabe", args.Exception);
+            args.SetObserved();
+        };
     }
 
     /// <summary>

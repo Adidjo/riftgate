@@ -8,7 +8,7 @@ Stand: 10.12.2026
 |---|---|---|
 | 1 | Grundgerüst: Projekt, Git, Theme, Hauptfenster (Dummy-Daten) | ✅ fertig, auf dem privaten Laptop getestet |
 | 2 | Daten und Sicherheit: Datenmodell, Dialoge, JSON, DPAPI, Backups | ✅ fertig, auf dem privaten Laptop getestet (inkl. Drag & Drop) |
-| 3 | RDP: Einbettung, Status, Resize, Fehlerbehandlung, Logging | offen |
+| 3 | RDP: Einbettung, Status, Resize, Fehlerbehandlung, Logging | ✅ fertig, am echten Server getestet (Windows Server, NLA) |
 | 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH | offen |
 | 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Willkommen, Einstellungen | offen |
 | 6 | Import/Export: mRemoteNG, verschlüsselter Export, portable Version | offen |
@@ -72,8 +72,45 @@ Stand: 10.12.2026
 - Regeln im ViewModel (`CanMove`/`Move`), Maus-Ereignisse im Code-Behind; 6 neue Tests
 - Noch nicht: Reihenfolge innerhalb eines Ordners per Ziehen ändern (eingefügt wird immer hinten)
 
+## Phase 3 erledigt (RDP) – am 10.12.2026 am echten Server getestet
+- `Rdp/RdpClientHost`: AxHost mit CLSID von MsRdpClient9NotSafeForScripting, Zugriff per `dynamic`,
+  Ereignisse über eigene `IMsTscAxEvents`-Schnittstelle (nur benötigte DispIds) und `ConnectionPointCookie`
+- Einstellungen: NLA/CredSSP an, AuthenticationLevel 2 (Zertifikatswarnung wie mstsc), Auto-Reconnect,
+  Zwischenablage, 32 Bit Farbtiefe, Auflösung = Grösse des Tabs in echten Pixeln
+- Passwort: erst direkt vor `Connect()` entschlüsselt, Bytes sofort genullt; der String für `ClearTextPassword`
+  wird direkt im Aufruf erzeugt (dokumentierte Ausnahme). Unlesbares Passwort → Hinweis statt Verbindungsversuch
+- `Rdp/RdpSessionView`: Balken „Verbinde …“, nach Trennung Meldung + „Erneut verbinden“ (WPF-Inhalt nie über
+  dem RDP-Fenster, wegen Airspace). Nach schwerem Fehler wird das Control beim Neuverbinden neu erzeugt
+- Resize: 400 ms nach dem letzten Grössenwechsel `UpdateSessionDisplaySettings`. Kurz nach der Anmeldung meldet
+  der Server oft E_UNEXPECTED („noch nicht bereit“) → bis zu 20 Wiederholungen (~8 s); erst bei echtem
+  „kann nicht“ dauerhaft SmartSizing. Im Test war die Anpassung nach 1–5 Wiederholungen erfolgreich
+- Tastatur: `KeyboardHookMode = 1` → Windows-Taste, Alt+Tab usw. gehen an den Server, solange die Sitzung den
+  Fokus hat. Jeder Klick ausserhalb der Sitzung (WPF-Fläche und Titelleiste über `WM_NCLBUTTONDOWN`) holt den
+  Fokus zurück (`Keyboard.ClearFocus` + `SetFocus`, siehe `MainWindow.TakeKeyboardFromSession`). Tab-Wechsel
+  fokussiert die Sitzung nicht automatisch; erst ein Klick hinein. Ctrl+Alt+Del am Server: Ctrl+Alt+End
+- Trenn-Codes → verständliche Meldungen DE/EN (`RdpDisconnectReasons`, Sprache nach Windows-Oberfläche),
+  unbekannte Codes mit Windows-Beschreibung; immer mit Code für die Fehlersuche
+- Tab-Zustand (`SessionState`) im `SessionTabViewModel`; Statusleiste zeigt „Verbinde mit …“, „Verbunden: …“, „Getrennt: …“
+- Tab schliessen / App beenden trennt die Sitzungen sauber (`Detach` → `Closed`, `CloseAllTabs`)
+- Logging: `Services/Log` (eigene Klasse, kein Paket), `%AppData%\Riftgate\logs\riftgate-JJJJMMTT.log`,
+  14 Tage aufbewahrt, nie Passwörter. Globale Fehlerbehandlung: UI-Fehler werden geloggt und gemeldet, App läuft weiter
+- SSH-Tabs zeigen bis Phase 4 einen Platzhalter
+- Tests: `RdpDisconnectReasonsTests`, `SessionTabTests` (57 Tests insgesamt)
+- Noch nicht: Skalierung (DPI) an den Server weitergeben – bei hoher Windows-Skalierung wirkt der Remote-Desktop klein
+
+### Testliste Phase 3
+1. RDP-Verbindung mit gespeichertem Passwort öffnen → Balken „Verbinde …“, dann Desktop im Tab
+2. Fenster vergrössern/verkleinern, Seitenleiste ein-/ausklappen → Auflösung passt sich an (oder Bild wird skaliert)
+3. Zwischen mehreren Tabs wechseln → Sitzungen bleiben verbunden, Tastatur geht an den aktiven Tab
+4. Falsches Passwort, falscher Host, ausgeschalteter Server → verständliche Meldung + „Erneut verbinden“
+5. Auf dem Server abmelden → Meldung „abgemeldet“, keine Fehlermeldung
+6. Tab schliessen und App beenden, während verbunden → kein Absturz
+7. Log unter `%AppData%\Riftgate\logs\` ansehen: Verbindungsablauf steht drin, kein Passwort
+
 ## Offen / als Nächstes
-- **Phase 3 (RDP) beginnen**
+- **Phase 4 (Komfort)** beginnen: Suche, Tastenkürzel (F2, Entf, Ctrl+N, Ctrl+W), „Zuletzt verwendet“, SSH extern
+- Hinweis aus Phase 3: Lernt man eine Verbindung versehentlich als SSH an, zeigt der Tab nur den Platzhalter
+  (so geschehen beim ersten Test mit DC01)
 - Phase 2 am 10.12.2026 auf dem privaten Laptop getestet: alle 47 Unit-Tests grün, Testliste 1–8 vom Benutzer
   bestätigt, connections.json ohne Klartext-Passwort
 - Tastenkürzel F2, Entf, Ctrl+N folgen in Phase 4
@@ -81,7 +118,6 @@ Stand: 10.12.2026
   wo er dann erscheint, z. B. im Willkommensbildschirm, mit dem Benutzer klären)
 - Knopf Hell/Dunkel zeigt vorerst nur einen Hinweis in der Statusleiste
 - „Zuletzt verwendet“ zeigt noch Platzhalter (die ersten 3 Verbindungen), echte Liste in Phase 4
-- Globale Fehlerbehandlung und Logging (Phase 3)
 
 ### Testliste Phase 2
 1. `dotnet test --solution Riftgate.slnx` – alle Tests grün

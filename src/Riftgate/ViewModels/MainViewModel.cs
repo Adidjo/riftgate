@@ -407,6 +407,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (tab is null)
         {
             tab = new SessionTabViewModel(connection);
+            tab.PropertyChanged += Tab_PropertyChanged;
             OpenTabs.Add(tab);
             connection.IsOpen = true;
         }
@@ -434,11 +435,23 @@ public sealed partial class MainViewModel : ObservableObject
         OpenTabs.RemoveAt(index);
         tab.Connection.IsOpen = false;
         tab.IsActive = false;
+        tab.PropertyChanged -= Tab_PropertyChanged;
+
+        // Detach gibt der Ansicht Bescheid, damit sie die RDP-Sitzung trennt
         tab.Detach();
 
         if (wasSelected)
         {
             SelectedTab = OpenTabs.Count == 0 ? null : OpenTabs[Math.Min(index, OpenTabs.Count - 1)];
+        }
+    }
+
+    /// <summary>Schliesst alle Tabs und trennt damit alle Sitzungen (beim Beenden der App).</summary>
+    public void CloseAllTabs()
+    {
+        foreach (var tab in OpenTabs.ToList())
+        {
+            CloseTab(tab);
         }
     }
 
@@ -542,6 +555,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warn("Verbindungen konnten nicht gespeichert werden", ex);
             _dialogs.ShowMessage(
                 "Speichern fehlgeschlagen",
                 "Die Verbindungen konnten nicht gespeichert werden. Die Änderung bleibt erhalten, " +
@@ -550,9 +564,18 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Ändert sich der Zustand des aktiven Tabs (verbunden, getrennt ...), die Statusleiste nachführen.</summary>
+    private void Tab_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (sender == SelectedTab && e.PropertyName == nameof(SessionTabViewModel.StatusLine))
+        {
+            UpdateStatus();
+        }
+    }
+
     private void UpdateStatus()
     {
-        StatusText = SelectedTab is null ? "Keine offene Verbindung" : $"Geöffnet: {SelectedTab.Title}";
+        StatusText = SelectedTab?.StatusLine ?? "Keine offene Verbindung";
         SessionCountText = OpenTabs.Count switch
         {
             0 => string.Empty,

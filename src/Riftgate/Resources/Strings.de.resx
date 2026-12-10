@@ -1,0 +1,578 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Schliessen</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="App_Slogan" xml:space="preserve">
+    <value>Alle Server. Ein Tor.</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Settings_ThemeHeader" xml:space="preserve">
+    <value>DESIGN</value>
+  </data>
+  <data name="Settings_ThemeDark" xml:space="preserve">
+    <value>_Dunkel</value>
+  </data>
+  <data name="Settings_ThemeLight" xml:space="preserve">
+    <value>_Hell</value>
+  </data>
+  <data name="Settings_ThemeSystem" xml:space="preserve">
+    <value>Wie _Windows</value>
+  </data>
+  <data name="Settings_LanguageHeader" xml:space="preserve">
+    <value>SPRACHE</value>
+  </data>
+  <data name="Settings_LanguageName" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Settings_LanguageWindows" xml:space="preserve">
+    <value>Wie Windows</value>
+  </data>
+  <data name="Settings_RestartHint" xml:space="preserve">
+    <value>Wird nach einem Neustart wirksam.</value>
+  </data>
+  <data name="Settings_RestartNow" xml:space="preserve">
+    <value>_Jetzt neu starten</value>
+  </data>
+  <data name="Settings_InfoHeader" xml:space="preserve">
+    <value>INFO</value>
+  </data>
+  <data name="Settings_OpenDataFolder" xml:space="preserve">
+    <value>Daten_ordner öffnen</value>
+  </data>
+  <data name="Settings_OpenDataFolderTip" xml:space="preserve">
+    <value>Verbindungen, Einstellungen und Sicherungen.</value>
+  </data>
+  <data name="Main_PasswordUnreadableTooltip" xml:space="preserve">
+    <value>Passwort kann auf diesem PC nicht gelesen werden. Rechtsklick → Passwort neu eingeben.</value>
+  </data>
+  <data name="Main_MenuConnect" xml:space="preserve">
+    <value>_Verbinden</value>
+  </data>
+  <data name="Main_MenuReenterPassword" xml:space="preserve">
+    <value>_Passwort neu eingeben...</value>
+  </data>
+  <data name="Main_MenuEdit" xml:space="preserve">
+    <value>_Bearbeiten...</value>
+  </data>
+  <data name="Main_MenuDuplicate" xml:space="preserve">
+    <value>_Duplizieren</value>
+  </data>
+  <data name="Main_MenuRename" xml:space="preserve">
+    <value>_Umbenennen...</value>
+  </data>
+  <data name="Main_MenuDelete" xml:space="preserve">
+    <value>_Löschen</value>
+  </data>
+  <data name="Main_DeleteKey" xml:space="preserve">
+    <value>Entf</value>
+  </data>
+  <data name="Main_MenuNewConnectionHere" xml:space="preserve">
+    <value>Neue _Verbindung hier...</value>
+  </data>
+  <data name="Main_MenuNewSubfolder" xml:space="preserve">
+    <value>Neuer _Unterordner...</value>
+  </data>
+  <data name="Main_MenuRenameFolder" xml:space="preserve">
+    <value>Umbe_nennen...</value>
+  </data>
+  <data name="Main_SshOpensInTerminalHint" xml:space="preserve">
+    <value>SSH-Verbindungen öffnen sich in Windows Terminal. Diesen Tab schliessen und die Verbindung neu öffnen.</value>
+  </data>
+  <data name="Main_CollapseSidebarTooltip" xml:space="preserve">
+    <value>Seitenleiste einklappen (Ctrl+B)</value>
+  </data>
+  <data name="Main_CollapseSidebar" xml:space="preserve">
+    <value>Seitenleiste einklappen</value>
+  </data>
+  <data name="Main_ExpandSidebarTooltip" xml:space="preserve">
+    <value>Seitenleiste aufklappen (Ctrl+B)</value>
+  </data>
+  <data name="Main_ExpandSidebar" xml:space="preserve">
+    <value>Seitenleiste aufklappen</value>
+  </data>
+  <data name="Main_ConnectionsHeader" xml:space="preserve">
+    <value>Verbindungen</value>
+  </data>
+  <data name="Main_NewFolder" xml:space="preserve">
+    <value>Neuer Ordner</value>
+  </data>
+  <data name="Main_NewConnectionTooltip" xml:space="preserve">
+    <value>Neue Verbindung (Ctrl+N)</value>
+  </data>
+  <data name="Main_NewConnection" xml:space="preserve">
+    <value>Neue Verbindung</value>
+  </data>
+  <data name="Main_SearchPlaceholder" xml:space="preserve">
+    <value>Suchen...</value>
+  </data>
+  <data name="Main_SearchBoxTooltip" xml:space="preserve">
+    <value>Nach Name oder Host suchen (Ctrl+F)</value>
+  </data>
+  <data name="Main_SearchBoxName" xml:space="preserve">
+    <value>Verbindungen durchsuchen</value>
+  </data>
+  <data name="Main_SearchTooltip" xml:space="preserve">
+    <value>Suchen (Ctrl+F)</value>
+  </data>
+  <data name="Main_Search" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
+  <data name="Main_MenuNewConnection" xml:space="preserve">
+    <value>Neue _Verbindung...</value>
+  </data>
+  <data name="Main_MenuNewFolder" xml:space="preserve">
+    <value>Neuer _Ordner...</value>
+  </data>
+  <data name="Main_ConnectionTreeName" xml:space="preserve">
+    <value>Verbindungsbaum</value>
+  </data>
+  <data name="Main_SearchResultsName" xml:space="preserve">
+    <value>Suchergebnisse</value>
+  </data>
+  <data name="Main_NoSearchResults" xml:space="preserve">
+    <value>Keine Verbindung gefunden.</value>
+  </data>
+  <data name="Main_PasswordsProtected" xml:space="preserve">
+    <value>Passwörter durch Windows geschützt</value>
+  </data>
+  <data name="Main_ToggleTheme" xml:space="preserve">
+    <value>Hell/Dunkel umschalten</value>
+  </data>
+  <data name="Main_SettingsTooltip" xml:space="preserve">
+    <value>Einstellungen (Ctrl+,)</value>
+  </data>
+  <data name="Main_Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Main_OpenTabsName" xml:space="preserve">
+    <value>Geöffnete Verbindungen</value>
+  </data>
+  <data name="Main_CloseTabTooltip" xml:space="preserve">
+    <value>Tab schliessen (Ctrl+W)</value>
+  </data>
+  <data name="Main_CloseTab" xml:space="preserve">
+    <value>Tab schliessen</value>
+  </data>
+  <data name="Main_RecentHeader" xml:space="preserve">
+    <value>ZULETZT VERWENDET</value>
+  </data>
+  <data name="MainVm_ConnectionCountOne" xml:space="preserve">
+    <value>{0} Verbindung</value>
+  </data>
+  <data name="MainVm_ConnectionCountMany" xml:space="preserve">
+    <value>{0} Verbindungen</value>
+  </data>
+  <data name="MainVm_FolderCountOne" xml:space="preserve">
+    <value>{0} Ordner</value>
+  </data>
+  <data name="MainVm_FolderCountMany" xml:space="preserve">
+    <value>{0} Ordnern</value>
+  </data>
+  <data name="MainVm_Summary" xml:space="preserve">
+    <value>{0} in {1}</value>
+  </data>
+  <data name="MainVm_NewFolderTitle" xml:space="preserve">
+    <value>Neuer Ordner</value>
+  </data>
+  <data name="MainVm_NewFolderPrompt" xml:space="preserve">
+    <value>Name des Ordners</value>
+  </data>
+  <data name="MainVm_NewFolderInPrompt" xml:space="preserve">
+    <value>Name des neuen Ordners in „{0}“</value>
+  </data>
+  <data name="MainVm_NewFolderDefaultName" xml:space="preserve">
+    <value>Neuer Ordner</value>
+  </data>
+  <data name="MainVm_CopyName" xml:space="preserve">
+    <value>{0} (Kopie)</value>
+  </data>
+  <data name="MainVm_RenameTitle" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="MainVm_RenamePrompt" xml:space="preserve">
+    <value>Neuer Name</value>
+  </data>
+  <data name="MainVm_DeleteEmptyFolder" xml:space="preserve">
+    <value>Den leeren Ordner „{0}“ löschen?</value>
+  </data>
+  <data name="MainVm_DeleteFolderWithContent" xml:space="preserve">
+    <value>Den Ordner „{0}“ mit allem Inhalt löschen?
+
+Darin: {1}, {2}.</value>
+  </data>
+  <data name="MainVm_SubfolderCountOne" xml:space="preserve">
+    <value>{0} Unterordner</value>
+  </data>
+  <data name="MainVm_SubfolderCountMany" xml:space="preserve">
+    <value>{0} Unterordner</value>
+  </data>
+  <data name="MainVm_DeleteConnection" xml:space="preserve">
+    <value>Die Verbindung „{0}“ löschen?</value>
+  </data>
+  <data name="MainVm_DeleteConfirm" xml:space="preserve">
+    <value>{0}
+
+Das kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="MainVm_SshTitle" xml:space="preserve">
+    <value>SSH</value>
+  </data>
+  <data name="MainVm_SshNoHost" xml:space="preserve">
+    <value>Für diese Verbindung ist kein Host eingetragen. Bitte die Verbindung bearbeiten.</value>
+  </data>
+  <data name="MainVm_SshOpenedInTerminal" xml:space="preserve">
+    <value>SSH „{0}“ in Windows Terminal geöffnet</value>
+  </data>
+  <data name="MainVm_SshOpenedInConsole" xml:space="preserve">
+    <value>SSH „{0}“ in einem Konsolenfenster geöffnet</value>
+  </data>
+  <data name="MainVm_SshInvalidData" xml:space="preserve">
+    <value>Host oder Benutzername dieser Verbindung enthalten ungültige Zeichen (z. B. Leerzeichen oder „;“) oder beginnen mit „-“. Bitte die Verbindung bearbeiten.</value>
+  </data>
+  <data name="MainVm_SshUnavailableTitle" xml:space="preserve">
+    <value>SSH nicht verfügbar</value>
+  </data>
+  <data name="MainVm_SshUnavailableMessage" xml:space="preserve">
+    <value>Für SSH braucht Riftgate Windows Terminal oder den OpenSSH-Client von Windows.
+
+Den OpenSSH-Client fügst du so hinzu: Einstellungen → System → Optionale Features → „Feature hinzufügen“ → „OpenSSH-Client“.</value>
+  </data>
+  <data name="MainVm_SaveFailedTitle" xml:space="preserve">
+    <value>Speichern fehlgeschlagen</value>
+  </data>
+  <data name="MainVm_SaveFailedMessage" xml:space="preserve">
+    <value>Die Verbindungen konnten nicht gespeichert werden. Die Änderung bleibt erhalten, solange Riftgate offen ist, und wird bei der nächsten Änderung erneut gespeichert.
+
+Grund: {0}</value>
+  </data>
+  <data name="MainVm_NoOpenConnection" xml:space="preserve">
+    <value>Keine offene Verbindung</value>
+  </data>
+  <data name="MainVm_OpenSessionsOne" xml:space="preserve">
+    <value>1 offene Sitzung</value>
+  </data>
+  <data name="MainVm_OpenSessionsMany" xml:space="preserve">
+    <value>{0} offene Sitzungen</value>
+  </data>
+  <data name="Editor_NewTitle" xml:space="preserve">
+    <value>Neue Verbindung</value>
+  </data>
+  <data name="Editor_EditTitle" xml:space="preserve">
+    <value>Verbindung bearbeiten</value>
+  </data>
+  <data name="Editor_HostRequired" xml:space="preserve">
+    <value>Bitte einen Host (Servername oder IP-Adresse) eingeben.</value>
+  </data>
+  <data name="Editor_HostNoSpaces" xml:space="preserve">
+    <value>Der Host darf keine Leerzeichen enthalten.</value>
+  </data>
+  <data name="Editor_PortInvalid" xml:space="preserve">
+    <value>Der Port muss eine Zahl zwischen 1 und 65535 sein.</value>
+  </data>
+  <data name="Tab_StatusConnecting" xml:space="preserve">
+    <value>Verbinde mit {0} …</value>
+  </data>
+  <data name="Tab_StatusConnected" xml:space="preserve">
+    <value>Verbunden: {0}</value>
+  </data>
+  <data name="Tab_StatusDisconnected" xml:space="preserve">
+    <value>Getrennt: {0}</value>
+  </data>
+  <data name="Tab_StatusOpened" xml:space="preserve">
+    <value>Geöffnet: {0}</value>
+  </data>
+  <data name="Tree_NoFolder" xml:space="preserve">
+    <value>Ohne Ordner</value>
+  </data>
+  <data name="App_UnexpectedErrorTitle" xml:space="preserve">
+    <value>Unerwarteter Fehler</value>
+  </data>
+  <data name="App_UnexpectedErrorMessage" xml:space="preserve">
+    <value>In Riftgate ist ein unerwarteter Fehler aufgetreten. Die App läuft weiter.
+
+Details stehen im Log:
+{0}</value>
+  </data>
+  <data name="App_FileDamagedTitle" xml:space="preserve">
+    <value>Verbindungsdatei beschädigt</value>
+  </data>
+  <data name="App_FileRestoredFromBackup" xml:space="preserve">
+    <value>Die Verbindungsdatei war beschädigt. Riftgate hat die letzte lesbare Sicherung wiederhergestellt. Änderungen seit dieser Sicherung fehlen eventuell.
+
+Die beschädigte Datei wurde aufbewahrt:
+{0}</value>
+  </data>
+  <data name="App_FileUnreadable" xml:space="preserve">
+    <value>Die Verbindungsdatei ist beschädigt, und es gibt keine lesbare Sicherung. Riftgate startet deshalb leer.
+
+Die beschädigte Datei wurde aufbewahrt:
+{0}</value>
+  </data>
+  <data name="App_UnreadablePasswordsTitle" xml:space="preserve">
+    <value>Passwörter neu eingeben</value>
+  </data>
+  <data name="App_UnreadablePasswordsOne" xml:space="preserve">
+    <value>Bei 1 Verbindung kann das gespeicherte Passwort auf diesem PC nicht gelesen werden.</value>
+  </data>
+  <data name="App_UnreadablePasswordsMany" xml:space="preserve">
+    <value>Bei {0} Verbindungen kann das gespeicherte Passwort auf diesem PC nicht gelesen werden.</value>
+  </data>
+  <data name="App_UnreadablePasswordsMessage" xml:space="preserve">
+    <value>{0}
+
+Das passiert, wenn die Daten von einem anderen PC oder Benutzerkonto stammen: Windows schützt die Passwörter so, dass nur das ursprüngliche Konto sie lesen kann.
+
+Die betroffenen Verbindungen sind im Baum mit einem gelben Warnzeichen markiert. Rechtsklick → „Passwort neu eingeben“.
+
+Tipp für den nächsten Umzug: Den Export mit Master-Passwort verwenden (folgt in einer späteren Version).</value>
+  </data>
+  <data name="ConnDlg_NameLabel" xml:space="preserve">
+    <value>_Name (optional, sonst wird der Host verwendet)</value>
+  </data>
+  <data name="ConnDlg_NamePlaceholder" xml:space="preserve">
+    <value>z. B. srv-dc01</value>
+  </data>
+  <data name="ConnDlg_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ConnDlg_ProtocolLabel" xml:space="preserve">
+    <value>Protokoll</value>
+  </data>
+  <data name="ConnDlg_ProtocolRdp" xml:space="preserve">
+    <value>_RDP (Windows)</value>
+  </data>
+  <data name="ConnDlg_ProtocolRdpName" xml:space="preserve">
+    <value>Protokoll RDP</value>
+  </data>
+  <data name="ConnDlg_ProtocolSsh" xml:space="preserve">
+    <value>_SSH (Linux, Netzwerk)</value>
+  </data>
+  <data name="ConnDlg_ProtocolSshName" xml:space="preserve">
+    <value>Protokoll SSH</value>
+  </data>
+  <data name="ConnDlg_HostLabel" xml:space="preserve">
+    <value>_Host (Servername oder IP-Adresse)</value>
+  </data>
+  <data name="ConnDlg_HostPlaceholder" xml:space="preserve">
+    <value>z. B. 10.0.0.5 oder server.firma.local</value>
+  </data>
+  <data name="ConnDlg_Host" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="ConnDlg_PortLabel" xml:space="preserve">
+    <value>_Port</value>
+  </data>
+  <data name="ConnDlg_Port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="ConnDlg_UserLabel" xml:space="preserve">
+    <value>_Benutzer</value>
+  </data>
+  <data name="ConnDlg_User" xml:space="preserve">
+    <value>Benutzer</value>
+  </data>
+  <data name="ConnDlg_DomainLabel" xml:space="preserve">
+    <value>_Domäne (optional)</value>
+  </data>
+  <data name="ConnDlg_Domain" xml:space="preserve">
+    <value>Domäne</value>
+  </data>
+  <data name="ConnDlg_PasswordLabel" xml:space="preserve">
+    <value>Pass_wort</value>
+  </data>
+  <data name="ConnDlg_Password" xml:space="preserve">
+    <value>Passwort</value>
+  </data>
+  <data name="ConnDlg_PasswordStored" xml:space="preserve">
+    <value>Passwort gespeichert (verschlüsselt)</value>
+  </data>
+  <data name="ConnDlg_ChangePassword" xml:space="preserve">
+    <value>Passwort ändern</value>
+  </data>
+  <data name="ConnDlg_RemovePassword" xml:space="preserve">
+    <value>Passwort entfernen</value>
+  </data>
+  <data name="ConnDlg_PasswordUnreadable" xml:space="preserve">
+    <value>Das gespeicherte Passwort kann auf diesem PC nicht gelesen werden (z. B. nach einem PC-Wechsel). Bitte hier neu eingeben.</value>
+  </data>
+  <data name="ConnDlg_PasswordWillBeRemoved" xml:space="preserve">
+    <value>Das gespeicherte Passwort wird beim Speichern entfernt.</value>
+  </data>
+  <data name="ConnDlg_NotesLabel" xml:space="preserve">
+    <value>N_otizen</value>
+  </data>
+  <data name="ConnDlg_Notes" xml:space="preserve">
+    <value>Notizen</value>
+  </data>
+  <data name="NameDlg_EmptyName" xml:space="preserve">
+    <value>Bitte einen Namen eingeben.</value>
+  </data>
+  <data name="Rdp_SessionName" xml:space="preserve">
+    <value>Remotedesktop-Sitzung</value>
+  </data>
+  <data name="Rdp_Reconnect" xml:space="preserve">
+    <value>Erneut verbinden</value>
+  </data>
+  <data name="Rdp_ControlLoadFailed" xml:space="preserve">
+    <value>Das Remotedesktop-Steuerelement von Windows konnte nicht geladen werden.</value>
+  </data>
+  <data name="Rdp_NoHost" xml:space="preserve">
+    <value>Für diese Verbindung ist kein Host eingetragen. Bitte die Verbindung bearbeiten.</value>
+  </data>
+  <data name="Rdp_PasswordUnreadable" xml:space="preserve">
+    <value>Das gespeicherte Passwort kann auf diesem PC nicht gelesen werden. Rechtsklick auf die Verbindung → „Passwort neu eingeben“.</value>
+  </data>
+  <data name="Rdp_StartFailed" xml:space="preserve">
+    <value>Die Verbindung konnte nicht gestartet werden.</value>
+  </data>
+  <data name="Rdp_FatalError" xml:space="preserve">
+    <value>Schwerer Fehler im Remotedesktop-Steuerelement (Code {0}).</value>
+  </data>
+  <data name="RdpReason_1" xml:space="preserve">
+    <value>Die Verbindung wurde getrennt.</value>
+  </data>
+  <data name="RdpReason_2" xml:space="preserve">
+    <value>Die Sitzung wurde auf dem Server getrennt oder abgemeldet.</value>
+  </data>
+  <data name="RdpReason_3" xml:space="preserve">
+    <value>Der Server hat die Verbindung getrennt.</value>
+  </data>
+  <data name="RdpReason_260" xml:space="preserve">
+    <value>Der Servername konnte nicht gefunden werden. Bitte Host/IP prüfen.</value>
+  </data>
+  <data name="RdpReason_520" xml:space="preserve">
+    <value>Der Server wurde nicht gefunden. Bitte Host/IP prüfen.</value>
+  </data>
+  <data name="RdpReason_516" xml:space="preserve">
+    <value>Der Server ist nicht erreichbar. Läuft er, ist Remotedesktop aktiviert, stimmt der Port und lässt die Firewall die Verbindung zu?</value>
+  </data>
+  <data name="RdpReason_264" xml:space="preserve">
+    <value>Zeitüberschreitung beim Verbinden. Der Server antwortet nicht.</value>
+  </data>
+  <data name="RdpReason_1796" xml:space="preserve">
+    <value>Zeitüberschreitung beim Verbinden. Der Server antwortet nicht.</value>
+  </data>
+  <data name="RdpReason_776" xml:space="preserve">
+    <value>Die IP-Adresse ist ungültig.</value>
+  </data>
+  <data name="RdpReason_1028" xml:space="preserve">
+    <value>Die Netzwerkverbindung wurde unterbrochen.</value>
+  </data>
+  <data name="RdpReason_2308" xml:space="preserve">
+    <value>Die Netzwerkverbindung wurde unterbrochen.</value>
+  </data>
+  <data name="RdpReason_1030" xml:space="preserve">
+    <value>Sicherheitsfehler beim Verbindungsaufbau (Verschlüsselung oder Zertifikat).</value>
+  </data>
+  <data name="RdpReason_2055" xml:space="preserve">
+    <value>Anmeldung fehlgeschlagen: Benutzername oder Passwort ist falsch.</value>
+  </data>
+  <data name="RdpReason_2567" xml:space="preserve">
+    <value>Anmeldung fehlgeschlagen: Diesen Benutzer gibt es nicht.</value>
+  </data>
+  <data name="RdpReason_2823" xml:space="preserve">
+    <value>Das Benutzerkonto ist deaktiviert.</value>
+  </data>
+  <data name="RdpReason_3079" xml:space="preserve">
+    <value>Das Benutzerkonto unterliegt Einschränkungen (z. B. Anmeldezeiten).</value>
+  </data>
+  <data name="RdpReason_3335" xml:space="preserve">
+    <value>Das Benutzerkonto ist gesperrt.</value>
+  </data>
+  <data name="RdpReason_3591" xml:space="preserve">
+    <value>Das Benutzerkonto ist abgelaufen.</value>
+  </data>
+  <data name="RdpReason_3847" xml:space="preserve">
+    <value>Das Passwort ist abgelaufen und muss geändert werden.</value>
+  </data>
+  <data name="RdpReason_4615" xml:space="preserve">
+    <value>Das Passwort muss vor der ersten Anmeldung geändert werden.</value>
+  </data>
+  <data name="RdpReason_2056" xml:space="preserve">
+    <value>Problem mit der Remotedesktop-Lizenzierung auf dem Server.</value>
+  </data>
+  <data name="RdpReason_2312" xml:space="preserve">
+    <value>Problem mit der Remotedesktop-Lizenzierung auf dem Server (Zeitüberschreitung).</value>
+  </data>
+  <data name="RdpReason_Ext_1" xml:space="preserve">
+    <value>Die Sitzung wurde von einem Administrator oder Programm getrennt.</value>
+  </data>
+  <data name="RdpReason_Ext_2" xml:space="preserve">
+    <value>Die Sitzung wurde von einem Administrator oder Programm abgemeldet.</value>
+  </data>
+  <data name="RdpReason_Ext_3" xml:space="preserve">
+    <value>Die Sitzung wurde wegen Inaktivität getrennt.</value>
+  </data>
+  <data name="RdpReason_Ext_4" xml:space="preserve">
+    <value>Die Anmeldung hat zu lange gedauert.</value>
+  </data>
+  <data name="RdpReason_Ext_5" xml:space="preserve">
+    <value>Jemand anderes hat sich mit dieser Sitzung verbunden.</value>
+  </data>
+  <data name="RdpReason_Ext_6" xml:space="preserve">
+    <value>Dem Server fehlt Arbeitsspeicher.</value>
+  </data>
+  <data name="RdpReason_Ext_7" xml:space="preserve">
+    <value>Der Server hat die Verbindung abgelehnt.</value>
+  </data>
+  <data name="RdpReason_Ext_9" xml:space="preserve">
+    <value>Dieser Benutzer darf sich nicht per Remotedesktop an diesem Server anmelden.</value>
+  </data>
+  <data name="RdpReason_Ext_11" xml:space="preserve">
+    <value>Die Sitzung wurde auf dem Server getrennt.</value>
+  </data>
+  <data name="RdpReason_Ext_12" xml:space="preserve">
+    <value>Der Benutzer hat sich abgemeldet.</value>
+  </data>
+  <data name="RdpReason_Unexpected" xml:space="preserve">
+    <value>Die Verbindung wurde unerwartet getrennt.</value>
+  </data>
+  <data name="Main_WelcomeTitle" xml:space="preserve">
+    <value>Willkommen bei Riftgate</value>
+  </data>
+  <data name="Main_WelcomeIntro" xml:space="preserve">
+    <value>Riftgate sammelt alle deine Remotedesktop- und SSH-Verbindungen an einem Ort. So geht's los:</value>
+  </data>
+  <data name="Main_WelcomeStep1" xml:space="preserve">
+    <value>Verbindung anlegen: Name, Host und Benutzer eintragen. Das Passwort schützt Windows für dich.</value>
+  </data>
+  <data name="Main_WelcomeStep2" xml:space="preserve">
+    <value>Mit Ordnern ordnen, z. B. nach Kunde oder Standort. Verbindungen lassen sich per Drag &amp; Drop verschieben.</value>
+  </data>
+  <data name="Main_WelcomeStep3" xml:space="preserve">
+    <value>Doppelklick verbindet: RDP öffnet sich im Tab, SSH in Windows Terminal.</value>
+  </data>
+  <data name="Main_WelcomeShortcuts" xml:space="preserve">
+    <value>Tastenkürzel: Ctrl+N neue Verbindung · Ctrl+F suchen · Ctrl+B Seitenleiste · Ctrl+, Einstellungen</value>
+  </data>
+  <data name="Main_WelcomeFirstConnection" xml:space="preserve">
+    <value>Erste Verbindung anlegen</value>
+  </data>
+</root>

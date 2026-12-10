@@ -19,4 +19,7 @@ public interface IDialogService
 
     /// <summary>Zeigt einen Hinweis mit nur einem OK-Knopf.</summary>
     void ShowMessage(string title, string message);
+
+    /// <summary>Zeigt das Einstellungsfenster (Änderungen wirken sofort).</summary>
+    void ShowSettings(SettingsViewModel settings);
 }

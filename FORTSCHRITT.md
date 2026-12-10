@@ -10,7 +10,7 @@ Stand: 10.12.2026
 | 2 | Daten und Sicherheit: Datenmodell, Dialoge, JSON, DPAPI, Backups | ✅ fertig, auf dem privaten Laptop getestet (inkl. Drag & Drop) |
 | 3 | RDP: Einbettung, Status, Resize, Fehlerbehandlung, Logging | ✅ fertig, am echten Server getestet (Windows Server, NLA) |
 | 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH | ✅ fertig, getestet (SSH noch ohne echten SSH-Server) |
-| 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Willkommen, Einstellungen | offen |
+| 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Willkommen, Einstellungen | ✅ fertig (Willkommensbildschirm und Taskleisten-Icon noch nicht vom Benutzer geprüft) |
 | 6 | Import/Export: mRemoteNG, verschlüsselter Export, portable Version | offen |
 | 7 | Verteilung: Velopack, GitHub Actions, Releases, README, Lizenz, Webseite | offen |
 
@@ -28,7 +28,7 @@ Stand: 10.12.2026
 - Tab-Leiste als ListBox, Sitzungen übereinander im Grid (RDP-tauglich). Doppelklick/Enter öffnet, × und Mittelklick schliessen
 - Startseite mit Logo, Slogan, Buttons, „Zuletzt verwendet“
 - Statusleiste (Status, offene Sitzungen, Anzahl Verbindungen/Ordner, Version)
-- Vorläufiges Logo als XAML-Vektorgrafik
+- Logo als XAML-Vektorgrafik (seit Phase 5 offiziell)
 - 6 Unit-Tests für MainViewModel
 - Nach Test-Feedback: Host/IP wird in der Verbindungsliste der Seitenleiste nicht mehr angezeigt
 
@@ -132,16 +132,45 @@ Stand: 10.12.2026
 3. Mehrere Verbindungen öffnen, alle Tabs schliessen → Startseite zeigt sie unter „Zuletzt verwendet“; nach Neustart noch da
 4. SSH-Verbindung öffnen → Windows Terminal mit `ssh -p … user@host`, Passwort dort eingeben
 
+## Phase 5 erledigt (Feinschliff) – am 10.12.2026 getestet
+- Entscheidungen des Benutzers:
+  - Sprachwechsel DE/EN darf einen Neustart brauchen (Knopf „Jetzt neu starten“ in den Einstellungen)
+  - Das bisherige XAML-Logo (lila Tor mit leuchtendem Spalt) ist das offizielle Logo
+  - Willkommensbildschirm **ohne** Knopf „Aus mRemoteNG importieren“
+  - Titel (Logo, Name, Slogan) **mittig über der Seitenleiste** (folgt Splitter; eingeklappt nur Logo)
+  - **Kein** „Log-Ordner öffnen“ und kein Log-Hinweis in der Oberfläche (das Log läuft im Hintergrund weiter)
+- **Hell/Dunkel:** Farben in `Themes/Colors.Dark.xaml` / `Colors.Light.xaml` (gleiche Schlüssel), überall
+  `DynamicResource`. `Services/ThemeService` tauscht die Farbdatei und schaltet WPF-UI mit; Dunkel, Hell oder
+  „Wie Windows“ (Registry `AppsUseLightTheme`). Sonnen-Knopf schaltet sofort um, wird sofort in `settings.json` (`theme`) gespeichert
+- **Einstellungen** (Zahnrad in der Seitenleiste, Ctrl+,): Design, Sprache, Info (Logo, Version, Slogan),
+  „Datenordner öffnen“. Änderungen wirken sofort, nur „Schliessen“
+- **Deutsch/Englisch:** `Resources/Strings.resx` (Englisch, Rückfall) und `Strings.de.resx` (Deutsch), ~180 Texte
+  inkl. RDP-Trennmeldungen. Klasse `Strings` wird beim Build erzeugt (MSBuild `StronglyTyped*`, kein Paket);
+  ein eigenes Target im csproj sorgt dafür, dass XAML sie per `{x:Static res:Strings.…}` kennt.
+  Sprache „Wie Windows“ (Standard), Deutsch oder English, in `settings.json` (`language`), gilt nach Neustart.
+  Log-Texte bleiben deutsch. Neue Texte: JSON-Datei + `tools/Add-Strings.ps1`. Tests laufen fest auf Deutsch (`TestCulture`)
+- **Logo:** `Assets/riftgate.svg`, `Assets/riftgate.ico` (16–256 px) als App-Icon; das Icon erzeugt
+  `pwsh -STA tools/Build-Icon.ps1` direkt aus dem XAML-Logo in `Themes/Riftgate.xaml` (eine einzige Vorlage)
+- **Willkommensbildschirm:** Solange es keine Verbindung gibt, zeigt die Startseite eine Karte mit drei Schritten,
+  Tastenkürzeln und „Erste Verbindung anlegen“
+- Tests: `SettingsViewModelTests` u. a. (101 Tests insgesamt)
+
+### Testliste Phase 5
+1. Sonne / Einstellungen: Dunkel, Hell, Wie Windows → sofort; nach Neustart gleich
+2. Einstellungen → Sprache English → „Jetzt neu starten“ → alles englisch (Menüs, Dialoge, RDP-Meldungen); zurück auf Deutsch
+3. Taskleiste und Alt+Tab zeigen das Riftgate-Icon
+4. Ohne Verbindungen (z. B. `connections.json` kurz wegschieben): Willkommensbildschirm mit „Erste Verbindung anlegen“
+
 ## Offen / als Nächstes
-- **Phase 5 (Feinschliff)** beginnen: Logo/Icon, Light/Dark, Deutsch/Englisch (resx), Willkommensbildschirm, Einstellungen
+- **Phase 6 (Import/Export)** beginnen: mRemoteNG-Import, verschlüsselter Export, portable Version
+- Willkommensbildschirm und Taskleisten-Icon vom Benutzer noch prüfen lassen
 - SSH an einem echten SSH-Server ausprobieren (Windows Terminal öffnet sich, Passwort dort eingeben)
 - Hinweis aus Phase 3: Lernt man eine Verbindung versehentlich als SSH an, zeigt der Tab nur den Platzhalter
   (so geschehen beim ersten Test mit DC01)
 - Phase 2 am 10.12.2026 auf dem privaten Laptop getestet: alle 47 Unit-Tests grün, Testliste 1–8 vom Benutzer
   bestätigt, connections.json ohne Klartext-Passwort
 - Knopf „Aus mRemoteNG importieren“ auf der Startseite auf Wunsch entfernt (der Import kommt in Phase 6;
-  wo er dann erscheint, z. B. im Willkommensbildschirm, mit dem Benutzer klären)
-- Knopf Hell/Dunkel zeigt vorerst nur einen Hinweis in der Statusleiste
+  wo er dann erscheint, mit dem Benutzer klären – nicht im Willkommensbildschirm)
 
 ### Testliste Phase 2
 1. `dotnet test --solution Riftgate.slnx` – alle Tests grün
@@ -158,4 +187,3 @@ Stand: 10.12.2026
 - **Arbeitslaptop:** Eine Defender-Richtlinie der IT blockiert dort das Starten selbst gebauter `.exe`-Dateien
   (deshalb scheitern auch `dotnet run` und `dotnet test`). Die Richtlinie wird nicht umgangen. Auf dem Arbeitslaptop
   wird nur gebaut (`dotnet build`). App und Tests werden auf dem **privaten Laptop** geprüft.
-- Textlängen sind fest auf Deutsch (resx folgt in Phase 5).

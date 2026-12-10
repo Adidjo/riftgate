@@ -28,6 +28,11 @@ internal sealed class FakeDialogService : IDialogService
     public bool Confirm(string title, string message, string confirmText) => ConfirmAnswer;
 
     public void ShowMessage(string title, string message) => ShownMessages.Add(title);
+
+    /// <summary>Das zuletzt "geöffnete" Einstellungsfenster.</summary>
+    public SettingsViewModel? ShownSettings { get; private set; }
+
+    public void ShowSettings(SettingsViewModel settings) => ShownSettings = settings;
 }
 
 /// <summary>Merkt sich, was zuletzt gespeichert wurde, statt eine Datei zu schreiben.</summary>

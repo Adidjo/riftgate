@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Riftgate.Models;
+using Riftgate.Resources;
 using Riftgate.Services;
 
 namespace Riftgate.ViewModels;
@@ -75,6 +77,12 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Ob es Kacheln für "Zuletzt verwendet" gibt (sonst wird die Überschrift ausgeblendet).</summary>
     public bool HasRecentConnections => RecentConnections.Count > 0;
 
+    /// <summary>
+    /// True, solange es noch keine einzige Verbindung gibt (z. B. beim ersten Start).
+    /// Dann zeigt die Startseite den Willkommensbildschirm statt der normalen Startseite.
+    /// </summary>
+    public bool HasNoConnections => !AllConnections().Any();
+
     /// <summary>Ob mindestens ein Tab offen ist. Sonst wird die Startseite angezeigt.</summary>
     public bool HasOpenTabs => OpenTabs.Count > 0;
 
@@ -105,8 +113,8 @@ public sealed partial class MainViewModel : ObservableObject
         {
             var connections = AllConnections().Count();
             var folders = AllFolders().Count();
-            return $"{connections} {(connections == 1 ? "Verbindung" : "Verbindungen")} in " +
-                   $"{folders} {(folders == 1 ? "Ordner" : "Ordnern")}";
+            var foldersText = Format(folders == 1 ? Strings.MainVm_FolderCountOne : Strings.MainVm_FolderCountMany, folders);
+            return Format(Strings.MainVm_Summary, ConnectionCountText(connections), foldersText);
         }
     }
 
@@ -159,6 +167,9 @@ public sealed partial class MainViewModel : ObservableObject
     {
         SidebarWidth = settings.SidebarWidth;
         IsSidebarExpanded = settings.IsSidebarExpanded;
+        Theme = settings.Theme;
+        Language = LanguageService.Normalize(settings.Language);
+        ActiveLanguage = Language;
 
         var expanded = settings.ExpandedFolderIds.ToHashSet();
         foreach (var folder in AllFolders())
@@ -184,6 +195,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         settings.SidebarWidth = SidebarWidth;
         settings.IsSidebarExpanded = IsSidebarExpanded;
+        settings.Theme = Theme;
+        settings.Language = Language;
         settings.ExpandedFolderIds = [.. AllFolders().Where(f => f.IsExpanded).Select(f => f.Model.Id)];
         settings.RecentConnectionIds = [.. RecentConnections.Select(c => c.Model.Id)];
     }
@@ -267,9 +280,9 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var parent = TargetFolder(context);
         var name = _dialogs.AskForName(
-            "Neuer Ordner",
-            parent is null ? "Name des Ordners" : $"Name des neuen Ordners in „{parent.Name}“",
-            "Neuer Ordner");
+            Strings.MainVm_NewFolderTitle,
+            parent is null ? Strings.MainVm_NewFolderPrompt : Format(Strings.MainVm_NewFolderInPrompt, parent.Name),
+            Strings.MainVm_NewFolderDefaultName);
         if (name is null)
         {
             return;
@@ -333,7 +346,7 @@ public sealed partial class MainViewModel : ObservableObject
         var source = connection.Model;
         var copy = new ConnectionNode
         {
-            Name = $"{source.Name} (Kopie)",
+            Name = Format(Strings.MainVm_CopyName, source.Name),
             Protocol = source.Protocol,
             Host = source.Host,
             Port = source.Port,
@@ -362,7 +375,7 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        var name = _dialogs.AskForName("Umbenennen", "Neuer Name", item.Name);
+        var name = _dialogs.AskForName(Strings.MainVm_RenameTitle, Strings.MainVm_RenamePrompt, item.Name);
         if (name is null || name == item.Name)
         {
             return;
@@ -388,17 +401,19 @@ public sealed partial class MainViewModel : ObservableObject
             var connections = folder.ConnectionCount;
             var subFolders = folder.AllSubFolders().Count();
             message = connections == 0 && subFolders == 0
-                ? $"Den leeren Ordner „{folder.Name}“ löschen?"
-                : $"Den Ordner „{folder.Name}“ mit allem Inhalt löschen?\n\n" +
-                  $"Darin: {connections} {(connections == 1 ? "Verbindung" : "Verbindungen")}, " +
-                  $"{subFolders} Unterordner.";
+                ? Format(Strings.MainVm_DeleteEmptyFolder, folder.Name)
+                : Format(
+                    Strings.MainVm_DeleteFolderWithContent,
+                    folder.Name,
+                    ConnectionCountText(connections),
+                    Format(subFolders == 1 ? Strings.MainVm_SubfolderCountOne : Strings.MainVm_SubfolderCountMany, subFolders));
         }
         else
         {
-            message = $"Die Verbindung „{item.Name}“ löschen?";
+            message = Format(Strings.MainVm_DeleteConnection, item.Name);
         }
 
-        if (!_dialogs.Confirm("Löschen", message + "\n\nDas kann nicht rückgängig gemacht werden.", "Löschen"))
+        if (!_dialogs.Confirm(Strings.Common_Delete, Format(Strings.MainVm_DeleteConfirm, message), Strings.Common_Delete))
         {
             return;
         }
@@ -498,7 +513,7 @@ public sealed partial class MainViewModel : ObservableObject
         var model = connection.Model;
         if (string.IsNullOrWhiteSpace(model.Host))
         {
-            _dialogs.ShowMessage("SSH", "Für diese Verbindung ist kein Host eingetragen. Bitte die Verbindung bearbeiten.");
+            _dialogs.ShowMessage(Strings.MainVm_SshTitle, Strings.MainVm_SshNoHost);
             return;
         }
 
@@ -506,26 +521,19 @@ public sealed partial class MainViewModel : ObservableObject
         switch (result)
         {
             case SshLaunchResult.WindowsTerminal:
-                StatusText = $"SSH „{connection.Name}“ in Windows Terminal geöffnet";
+                StatusText = Format(Strings.MainVm_SshOpenedInTerminal, connection.Name);
                 break;
 
             case SshLaunchResult.Console:
-                StatusText = $"SSH „{connection.Name}“ in einem Konsolenfenster geöffnet";
+                StatusText = Format(Strings.MainVm_SshOpenedInConsole, connection.Name);
                 break;
 
             case SshLaunchResult.InvalidData:
-                _dialogs.ShowMessage(
-                    "SSH",
-                    "Host oder Benutzername dieser Verbindung enthalten ungültige Zeichen (z. B. Leerzeichen oder „;“) " +
-                    "oder beginnen mit „-“. Bitte die Verbindung bearbeiten.");
+                _dialogs.ShowMessage(Strings.MainVm_SshTitle, Strings.MainVm_SshInvalidData);
                 break;
 
             default:
-                _dialogs.ShowMessage(
-                    "SSH nicht verfügbar",
-                    "Für SSH braucht Riftgate Windows Terminal oder den OpenSSH-Client von Windows.\n\n" +
-                    "Den OpenSSH-Client fügst du so hinzu: Einstellungen → System → Optionale Features → " +
-                    "„Feature hinzufügen“ → „OpenSSH-Client“.");
+                _dialogs.ShowMessage(Strings.MainVm_SshUnavailableTitle, Strings.MainVm_SshUnavailableMessage);
                 break;
         }
     }
@@ -615,13 +623,48 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    // ===== Design =====
+
     /// <summary>
-    /// Platzhalter für Funktionen späterer Phasen (Import, Hell/Dunkel ...).
-    /// Zeigt nur einen Hinweis in der Statusleiste.
+    /// Gewähltes Design. Die App hört auf Änderungen und wendet sie sofort an
+    /// (siehe <see cref="ThemeService"/>); gespeichert wird es in settings.json.
     /// </summary>
+    [ObservableProperty]
+    public partial AppTheme Theme { get; set; } = AppTheme.Dark;
+
+    // ===== Sprache =====
+
+    /// <summary>
+    /// Gewählte Sprache: "de", "en" oder null (= wie Windows). Wird gespeichert,
+    /// wirkt aber erst nach einem Neustart (siehe <see cref="LanguageService"/>).
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRestartRequired))]
+    public partial string? Language { get; set; }
+
+    /// <summary>Die Sprache, mit der die App gestartet wurde.</summary>
+    public string? ActiveLanguage { get; private set; }
+
+    /// <summary>True, wenn eine andere Sprache gewählt wurde, als gerade läuft.</summary>
+    public bool IsRestartRequired => Language != ActiveLanguage;
+
+    /// <summary>
+    /// Wird ausgelöst, wenn der Benutzer "Jetzt neu starten" wählt. Die App speichert,
+    /// startet sich neu und beendet die laufende Instanz.
+    /// </summary>
+    public event EventHandler? RestartRequested;
+
+    /// <summary>Bittet die App, sich neu zu starten (für den Sprachwechsel).</summary>
+    public void RequestRestart() => RestartRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Öffnet das Einstellungsfenster (Zahnrad oder Ctrl+Komma).</summary>
     [RelayCommand]
-    private void NotYetAvailable(string? feature) =>
-        StatusText = $"{feature ?? "Diese Funktion"} folgt in einer späteren Phase";
+    private void OpenSettings() => _dialogs.ShowSettings(new SettingsViewModel(this));
+
+    /// <summary>Knopf Hell/Dunkel in der Seitenleiste: wechselt zum jeweils anderen Design.</summary>
+    [RelayCommand]
+    private void ToggleTheme() =>
+        Theme = ThemeService.Resolve(Theme) == AppTheme.Light ? AppTheme.Dark : AppTheme.Light;
 
     // Beim Tab-Wechsel nur den neuen Tab sichtbar machen
     partial void OnSelectedTabChanged(SessionTabViewModel? oldValue, SessionTabViewModel? newValue)
@@ -702,6 +745,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         OnPropertyChanged(nameof(SummaryText));
         OnPropertyChanged(nameof(RootFolders));
+        OnPropertyChanged(nameof(HasNoConnections));
 
         // Umbenannte oder gelöschte Verbindungen: Trefferliste der laufenden Suche nachführen
         if (IsSearching)
@@ -728,11 +772,7 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Warn("Verbindungen konnten nicht gespeichert werden", ex);
-            _dialogs.ShowMessage(
-                "Speichern fehlgeschlagen",
-                "Die Verbindungen konnten nicht gespeichert werden. Die Änderung bleibt erhalten, " +
-                "solange Riftgate offen ist, und wird bei der nächsten Änderung erneut gespeichert.\n\n" +
-                $"Grund: {ex.Message}");
+            _dialogs.ShowMessage(Strings.MainVm_SaveFailedTitle, Format(Strings.MainVm_SaveFailedMessage, ex.Message));
         }
     }
 
@@ -747,14 +787,22 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void UpdateStatus()
     {
-        StatusText = SelectedTab?.StatusLine ?? "Keine offene Verbindung";
+        StatusText = SelectedTab?.StatusLine ?? Strings.MainVm_NoOpenConnection;
         SessionCountText = OpenTabs.Count switch
         {
             0 => string.Empty,
-            1 => "1 offene Sitzung",
-            var n => $"{n} offene Sitzungen",
+            1 => Strings.MainVm_OpenSessionsOne,
+            var n => Format(Strings.MainVm_OpenSessionsMany, n),
         };
     }
+
+    /// <summary>Anzahl Verbindungen in Ein- oder Mehrzahl, z. B. "1 Verbindung" oder "3 Verbindungen".</summary>
+    private static string ConnectionCountText(int count) =>
+        Format(count == 1 ? Strings.MainVm_ConnectionCountOne : Strings.MainVm_ConnectionCountMany, count);
+
+    /// <summary>Setzt Werte in einen Text aus den Sprachdateien ein (Zahlen im Format der aktuellen Sprache).</summary>
+    private static string Format(string format, params object?[] args) =>
+        string.Format(CultureInfo.CurrentCulture, format, args);
 
     /// <summary>Liest die Version aus der Assembly (in Directory.Build.props gesetzt).</summary>
     private static string GetAppVersion()

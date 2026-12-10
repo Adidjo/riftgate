@@ -1,0 +1,91 @@
+<ui:FluentWindow x:Class="Riftgate.Views.SettingsDialog"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:res="clr-namespace:Riftgate.Resources"
+                 Title="{x:Static res:Strings.Settings_Title}"
+                 Width="480"
+                 SizeToContent="Height"
+                 ResizeMode="NoResize"
+                 ShowInTaskbar="False"
+                 WindowStartupLocation="CenterOwner"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 Background="{DynamicResource WindowBackgroundBrush}"
+                 Foreground="{DynamicResource TextPrimaryBrush}"
+                 FontFamily="{StaticResource AppFontFamily}"
+                 FontSize="13">
+    <!-- Einstellungen wirken sofort, darum nur ein "Schliessen"-Knopf. DataContext: SettingsViewModel. -->
+    <ui:FluentWindow.Resources>
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <Grid Background="{DynamicResource WindowBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Height="40" Title="{x:Static res:Strings.Settings_Title}"
+                     ShowMinimize="False" ShowMaximize="False" />
+
+        <StackPanel Grid.Row="1" Margin="22,4,22,20">
+
+            <!-- ===== Design ===== -->
+            <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_ThemeHeader}" />
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="DarkOption" Content="{x:Static res:Strings.Settings_ThemeDark}" GroupName="Theme"
+                             IsChecked="{Binding IsDark}" />
+                <RadioButton Margin="20,0,0,0" Content="{x:Static res:Strings.Settings_ThemeLight}" GroupName="Theme"
+                             IsChecked="{Binding IsLight}" />
+                <RadioButton Margin="20,0,0,0" Content="{x:Static res:Strings.Settings_ThemeSystem}" GroupName="Theme"
+                             IsChecked="{Binding IsSystemTheme}" />
+            </StackPanel>
+
+            <Separator Margin="0,18" Background="{DynamicResource DividerBrush}" />
+
+            <!-- ===== Sprache ===== -->
+            <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_LanguageHeader}" />
+            <ComboBox x:Name="LanguageBox" Width="220" HorizontalAlignment="Left"
+                      ItemsSource="{Binding Languages}" DisplayMemberPath="DisplayName"
+                      SelectedItem="{Binding SelectedLanguage}"
+                      AutomationProperties.Name="{x:Static res:Strings.Settings_LanguageName}" />
+
+            <!-- Hinweis nur, wenn eine andere Sprache gewählt ist als die, mit der die App läuft -->
+            <StackPanel Margin="0,10,0,0" Orientation="Horizontal"
+                        Visibility="{Binding IsRestartRequired, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}"
+                           Text="{x:Static res:Strings.Settings_RestartHint}" />
+                <ui:Button Margin="12,0,0,0" Content="{x:Static res:Strings.Settings_RestartNow}" Click="Restart_Click" />
+            </StackPanel>
+
+            <Separator Margin="0,18" Background="{DynamicResource DividerBrush}" />
+
+            <!-- ===== Info ===== -->
+            <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_InfoHeader}" />
+            <StackPanel Orientation="Horizontal">
+                <ContentControl Width="40" Height="40" Style="{StaticResource RiftgateLogo}" />
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock FontSize="15" FontWeight="SemiBold" Text="{Binding VersionText}" />
+                    <TextBlock Margin="0,2,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
+                               Text="{x:Static res:Strings.App_Slogan}" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Ordner mit Verbindungen, Einstellungen und Sicherungen mit einem Klick finden -->
+            <ui:Button Margin="0,16,0,0" Content="{x:Static res:Strings.Settings_OpenDataFolder}" Click="OpenDataFolder_Click"
+                       ToolTip="{x:Static res:Strings.Settings_OpenDataFolderTip}" />
+
+            <!-- Esc oder Enter schliesst -->
+            <StackPanel Margin="0,24,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+                <ui:Button Style="{StaticResource AccentButton}" MinWidth="90" Content="{x:Static res:Strings.Common_Close}"
+                           IsDefault="True" IsCancel="True" Click="Close_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

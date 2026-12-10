@@ -91,6 +91,47 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public void Welcome_ShownOnlyWithoutConnections()
+    {
+        var dialogs = new FakeDialogService();
+        var empty = new MainViewModel([], dialogs, _ => { });
+        Assert.True(empty.HasNoConnections);
+
+        // Nach der ersten Verbindung verschwindet der Willkommensbildschirm (Oberfläche wird benachrichtigt)
+        var changed = false;
+        empty.PropertyChanged += (_, e) => changed |= e.PropertyName == nameof(MainViewModel.HasNoConnections);
+        dialogs.OnEditConnection = editor =>
+        {
+            editor.Name = "erste";
+            editor.Host = "h";
+            return editor.Validate();
+        };
+        empty.NewConnectionCommand.Execute(null);
+        Assert.False(empty.HasNoConnections);
+        Assert.True(changed);
+
+        var vm = CreateViewModel();
+        Assert.False(vm.HasNoConnections);
+    }
+
+    [Fact]
+    public void ToggleTheme_SwitchesBetweenDarkAndLightAndIsSaved()
+    {
+        var vm = CreateViewModel();
+        Assert.Equal(Riftgate.Services.AppTheme.Dark, vm.Theme);
+
+        vm.ToggleThemeCommand.Execute(null);
+        Assert.Equal(Riftgate.Services.AppTheme.Light, vm.Theme);
+
+        var settings = new Riftgate.Services.AppSettings();
+        vm.WriteSettings(settings);
+        Assert.Equal(Riftgate.Services.AppTheme.Light, settings.Theme);
+
+        vm.ToggleThemeCommand.Execute(null);
+        Assert.Equal(Riftgate.Services.AppTheme.Dark, vm.Theme);
+    }
+
+    [Fact]
     public void FolderCount_IncludesNestedConnections()
     {
         var tree = new List<FolderNode>

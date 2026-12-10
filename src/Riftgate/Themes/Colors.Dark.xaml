@@ -1,0 +1,32 @@
+<!--
+    Farben für das dunkle Design (Standard).
+    Colors.Light.xaml hat genau dieselben Schlüssel. Beim Umschalten tauscht der ThemeService
+    diese Datei aus; weil die Oberfläche die Farben per DynamicResource holt, ändert sie sich sofort.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Color x:Key="AccentColor">#7C6CFF</Color>
+
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#16171C" />
+    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#111216" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1C1D23" />
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#24252D" />
+    <SolidColorBrush x:Key="SelectedItemBrush" Color="#25233A" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#24262E" />
+    <SolidColorBrush x:Key="SessionBackgroundBrush" Color="#0F1A2B" />
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#E8E8EE" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A0A1AC" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#71727D" />
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#7C6CFF" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#8F81FF" />
+    <SolidColorBrush x:Key="FolderIconBrush" Color="#E3B341" />
+    <SolidColorBrush x:Key="RdpIconBrush" Color="#8FA8FF" />
+    <SolidColorBrush x:Key="SshIconBrush" Color="#4CC38A" />
+    <SolidColorBrush x:Key="OnlineBrush" Color="#3DD68C" />
+    <!-- Warnungen, z. B. Passwort kann auf diesem PC nicht gelesen werden -->
+    <SolidColorBrush x:Key="WarningBrush" Color="#F2B84B" />
+
+</ResourceDictionary>

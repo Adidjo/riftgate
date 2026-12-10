@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
@@ -5,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Riftgate.Models;
+using Riftgate.Resources;
 using Riftgate.Services;
 using Riftgate.ViewModels;
 
@@ -76,7 +78,6 @@ public partial class RdpSessionView : UserControl
         _tab = tab;
         tab.ReconnectRequested += Tab_ReconnectRequested;
         tab.Closed += Tab_Closed;
-        LogHint.Text = Log.Directory is null ? string.Empty : $"Details stehen im Log: {Log.Directory}";
 
         if (CreateControl())
         {
@@ -125,8 +126,7 @@ public partial class RdpSessionView : UserControl
         catch (Exception ex)
         {
             Log.Error("RDP: Das Remotedesktop-Steuerelement von Windows konnte nicht geladen werden", ex);
-            _tab?.ReportDisconnected(
-                "Das Remotedesktop-Steuerelement von Windows konnte nicht geladen werden.", isError: true);
+            _tab?.ReportDisconnected(Strings.Rdp_ControlLoadFailed, isError: true);
             _needsNewControl = true;
             return false;
         }
@@ -143,17 +143,14 @@ public partial class RdpSessionView : UserControl
         var model = _tab.Connection.Model;
         if (string.IsNullOrWhiteSpace(model.Host))
         {
-            _tab.ReportDisconnected("Für diese Verbindung ist kein Host eingetragen. Bitte die Verbindung bearbeiten.", isError: true);
+            _tab.ReportDisconnected(Strings.Rdp_NoHost, isError: true);
             return;
         }
 
         if (model.IsPasswordUnreadable)
         {
             Log.Warn($"RDP: „{model.Name}“ – gespeichertes Passwort ist auf diesem PC nicht lesbar, Verbindung nicht gestartet");
-            _tab.ReportDisconnected(
-                "Das gespeicherte Passwort kann auf diesem PC nicht gelesen werden. " +
-                "Rechtsklick auf die Verbindung → „Passwort neu eingeben“.",
-                isError: true);
+            _tab.ReportDisconnected(Strings.Rdp_PasswordUnreadable, isError: true);
             return;
         }
 
@@ -203,7 +200,7 @@ public partial class RdpSessionView : UserControl
         catch (Exception ex)
         {
             Log.Error($"RDP: Verbindungsaufbau zu „{model.Name}“ konnte nicht gestartet werden", ex);
-            _tab.ReportDisconnected("Die Verbindung konnte nicht gestartet werden.", isError: true);
+            _tab.ReportDisconnected(Strings.Rdp_StartFailed, isError: true);
             _needsNewControl = true;
         }
     }
@@ -296,7 +293,8 @@ public partial class RdpSessionView : UserControl
         _needsNewControl = true;
         if (!_isClosing)
         {
-            _tab?.ReportDisconnected($"Schwerer Fehler im Remotedesktop-Steuerelement (Code {errorCode}).", isError: true);
+            _tab?.ReportDisconnected(
+                string.Format(CultureInfo.CurrentCulture, Strings.Rdp_FatalError, errorCode), isError: true);
         }
     }
 

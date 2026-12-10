@@ -5,6 +5,7 @@
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:vm="clr-namespace:Riftgate.ViewModels"
+                 xmlns:res="clr-namespace:Riftgate.Resources"
                  mc:Ignorable="d"
                  d:DataContext="{d:DesignInstance Type=vm:ConnectionEditorViewModel}"
                  Title="{Binding WindowTitle}"
@@ -15,8 +16,8 @@
                  WindowStartupLocation="CenterOwner"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="None"
-                 Background="{StaticResource WindowBackgroundBrush}"
-                 Foreground="{StaticResource TextPrimaryBrush}"
+                 Background="{DynamicResource WindowBackgroundBrush}"
+                 Foreground="{DynamicResource TextPrimaryBrush}"
                  FontFamily="{StaticResource AppFontFamily}"
                  FontSize="13"
                  FocusManager.FocusedElement="{Binding ElementName=NameBox}">
@@ -26,12 +27,12 @@
         <Style x:Key="FieldLabel" TargetType="Label">
             <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="0,12,0,4" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
             <Setter Property="FontSize" Value="12" />
         </Style>
     </Window.Resources>
 
-    <Grid Background="{StaticResource WindowBackgroundBrush}">
+    <Grid Background="{DynamicResource WindowBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -42,17 +43,17 @@
         <StackPanel Grid.Row="1" Margin="22,0,22,20">
 
             <!-- Name -->
-            <Label Style="{StaticResource FieldLabel}" Content="_Name (optional, sonst wird der Host verwendet)" Target="{Binding ElementName=NameBox}" Margin="0,4,0,4" />
+            <Label Style="{StaticResource FieldLabel}" Content="{x:Static res:Strings.ConnDlg_NameLabel}" Target="{Binding ElementName=NameBox}" Margin="0,4,0,4" />
             <ui:TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                        PlaceholderText="z. B. srv-dc01" AutomationProperties.Name="Name" />
+                        PlaceholderText="{x:Static res:Strings.ConnDlg_NamePlaceholder}" AutomationProperties.Name="{x:Static res:Strings.ConnDlg_Name}" />
 
             <!-- Protokoll -->
-            <Label Style="{StaticResource FieldLabel}" Content="Protokoll" />
+            <Label Style="{StaticResource FieldLabel}" Content="{x:Static res:Strings.ConnDlg_ProtocolLabel}" />
             <StackPanel Orientation="Horizontal">
-                <RadioButton Content="_RDP (Windows)" IsChecked="{Binding IsRdp}" GroupName="Protocol"
-                             AutomationProperties.Name="Protokoll RDP" />
-                <RadioButton Margin="20,0,0,0" Content="_SSH (Linux, Netzwerk)" IsChecked="{Binding IsSsh}" GroupName="Protocol"
-                             AutomationProperties.Name="Protokoll SSH" />
+                <RadioButton Content="{x:Static res:Strings.ConnDlg_ProtocolRdp}" IsChecked="{Binding IsRdp}" GroupName="Protocol"
+                             AutomationProperties.Name="{x:Static res:Strings.ConnDlg_ProtocolRdpName}" />
+                <RadioButton Margin="20,0,0,0" Content="{x:Static res:Strings.ConnDlg_ProtocolSsh}" IsChecked="{Binding IsSsh}" GroupName="Protocol"
+                             AutomationProperties.Name="{x:Static res:Strings.ConnDlg_ProtocolSshName}" />
             </StackPanel>
 
             <!-- Host und Port -->
@@ -63,14 +64,14 @@
                     <ColumnDefinition Width="100" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                    <Label Style="{StaticResource FieldLabel}" Content="_Host (Servername oder IP-Adresse)" Target="{Binding ElementName=HostBox}" />
+                    <Label Style="{StaticResource FieldLabel}" Content="{x:Static res:Strings.ConnDlg_HostLabel}" Target="{Binding ElementName=HostBox}" />
                     <ui:TextBox x:Name="HostBox" Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}"
-                                PlaceholderText="z. B. 10.0.0.5 oder server.firma.local" AutomationProperties.Name="Host" />
+                                PlaceholderText="{x:Static res:Strings.ConnDlg_HostPlaceholder}" AutomationProperties.Name="{x:Static res:Strings.ConnDlg_Host}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                    <Label Style="{StaticResource FieldLabel}" Content="_Port" Target="{Binding ElementName=PortBox}" />
+                    <Label Style="{StaticResource FieldLabel}" Content="{x:Static res:Strings.ConnDlg_PortLabel}" Target="{Binding ElementName=PortBox}" />
                     <ui:TextBox x:Name="PortBox" Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}"
-                                AutomationProperties.Name="Port" />
+                                AutomationProperties.Name="{x:Static res:Strings.ConnDlg_Port}" />
                 </StackPanel>
             </Grid>
 
@@ -82,62 +83,62 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                    <Label Style="{StaticResource FieldLabel}" Content="_Benutzer" Target="{Binding ElementName=UserBox}" />
+                    <Label Style="{StaticResource FieldLabel}" Content="{x:Static res:Strings.ConnDlg_UserLabel}" Target="{Binding ElementName=UserBox}" />
                     <ui:TextBox x:Name="UserBox" Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
-                                AutomationProperties.Name="Benutzer" />
+                                AutomationProperties.Name="{x:Static res:Strings.ConnDlg_User}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Visibility="{Binding IsRdp, Converter={StaticResource BoolToVisibility}}">
-                    <Label Style="{StaticResource FieldLabel}" Content="_Domäne (optional)" Target="{Binding ElementName=DomainBox}" />
+                    <Label Style="{StaticResource FieldLabel}" Content="{x:Static res:Strings.ConnDlg_DomainLabel}" Target="{Binding ElementName=DomainBox}" />
                     <ui:TextBox x:Name="DomainBox" Text="{Binding Domain, UpdateSourceTrigger=PropertyChanged}"
-                                AutomationProperties.Name="Domäne" />
+                                AutomationProperties.Name="{x:Static res:Strings.ConnDlg_Domain}" />
                 </StackPanel>
             </Grid>
 
             <!-- Passwort: das gespeicherte wird nie angezeigt -->
-            <Label Style="{StaticResource FieldLabel}" Content="Pass_wort" Target="{Binding ElementName=PasswordInput}" />
+            <Label Style="{StaticResource FieldLabel}" Content="{x:Static res:Strings.ConnDlg_PasswordLabel}" Target="{Binding ElementName=PasswordInput}" />
 
             <!-- a) Passwort ist gespeichert: nur Hinweis plus "Ändern" / "Entfernen" -->
             <DockPanel Visibility="{Binding ShowStoredPasswordInfo, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock Style="{StaticResource IconText}" FontSize="14" Text="&#xE72E;" Foreground="{StaticResource OnlineBrush}" />
-                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="Passwort gespeichert (verschlüsselt)" />
+                <TextBlock Style="{StaticResource IconText}" FontSize="14" Text="&#xE72E;" Foreground="{DynamicResource OnlineBrush}" />
+                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.ConnDlg_PasswordStored}" />
                 <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" Orientation="Horizontal">
-                    <ui:Button Content="Passwort ändern" Command="{Binding ChangePasswordCommand}" />
-                    <ui:Button Margin="8,0,0,0" Content="Passwort entfernen" Command="{Binding RemovePasswordCommand}" />
+                    <ui:Button Content="{x:Static res:Strings.ConnDlg_ChangePassword}" Command="{Binding ChangePasswordCommand}" />
+                    <ui:Button Margin="8,0,0,0" Content="{x:Static res:Strings.ConnDlg_RemovePassword}" Command="{Binding RemovePasswordCommand}" />
                 </StackPanel>
             </DockPanel>
 
             <!-- b) Eingabefeld (neue Verbindung, kein Passwort, ändern oder unlesbar) -->
             <StackPanel Visibility="{Binding ShowPasswordInput, Converter={StaticResource BoolToVisibility}}">
-                <Border Margin="0,0,0,8" Padding="10,8" CornerRadius="6" Background="{StaticResource SurfaceBrush}"
+                <Border Margin="0,0,0,8" Padding="10,8" CornerRadius="6" Background="{DynamicResource SurfaceBrush}"
                         Visibility="{Binding IsPasswordUnreadable, Converter={StaticResource BoolToVisibility}}">
                     <DockPanel>
                         <TextBlock Style="{StaticResource IconText}" FontSize="14" VerticalAlignment="Top" Margin="0,1,0,0"
-                                   Text="&#xE7BA;" Foreground="{StaticResource WarningBrush}" />
+                                   Text="&#xE7BA;" Foreground="{DynamicResource WarningBrush}" />
                         <TextBlock Margin="8,0,0,0" TextWrapping="Wrap"
-                                   Text="Das gespeicherte Passwort kann auf diesem PC nicht gelesen werden (z. B. nach einem PC-Wechsel). Bitte hier neu eingeben." />
+                                   Text="{x:Static res:Strings.ConnDlg_PasswordUnreadable}" />
                     </DockPanel>
                 </Border>
-                <TextBlock Margin="0,0,0,6" Foreground="{StaticResource TextMutedBrush}" FontSize="12"
-                           Text="Das gespeicherte Passwort wird beim Speichern entfernt."
+                <TextBlock Margin="0,0,0,6" Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
+                           Text="{x:Static res:Strings.ConnDlg_PasswordWillBeRemoved}"
                            Visibility="{Binding IsRemoveRequested, Converter={StaticResource BoolToVisibility}}" />
-                <PasswordBox x:Name="PasswordInput" AutomationProperties.Name="Passwort" />
+                <PasswordBox x:Name="PasswordInput" AutomationProperties.Name="{x:Static res:Strings.ConnDlg_Password}" />
             </StackPanel>
 
             <!-- Notizen -->
-            <Label Style="{StaticResource FieldLabel}" Content="N_otizen" Target="{Binding ElementName=NotesBox}" />
+            <Label Style="{StaticResource FieldLabel}" Content="{x:Static res:Strings.ConnDlg_NotesLabel}" Target="{Binding ElementName=NotesBox}" />
             <ui:TextBox x:Name="NotesBox" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
                         Height="72" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
-                        VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Notizen" />
+                        VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{x:Static res:Strings.ConnDlg_Notes}" />
 
             <!-- Fehlermeldung bei ungültiger Eingabe -->
-            <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource WarningBrush}"
+            <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"
                        Text="{Binding ErrorMessage}"
                        Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
 
             <!-- Knöpfe: Enter = Speichern, Esc = Abbrechen -->
             <StackPanel Margin="0,20,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
-                <ui:Button Style="{StaticResource AccentButton}" MinWidth="100" Content="Speichern" IsDefault="True" Click="Save_Click" />
-                <ui:Button Margin="8,0,0,0" MinWidth="100" Content="Abbrechen" IsCancel="True" />
+                <ui:Button Style="{StaticResource AccentButton}" MinWidth="100" Content="{x:Static res:Strings.Common_Save}" IsDefault="True" Click="Save_Click" />
+                <ui:Button Margin="8,0,0,0" MinWidth="100" Content="{x:Static res:Strings.Common_Cancel}" IsCancel="True" />
             </StackPanel>
         </StackPanel>
     </Grid>

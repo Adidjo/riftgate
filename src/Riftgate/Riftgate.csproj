@@ -10,6 +10,8 @@
     <StartupObject>Riftgate.Program</StartupObject>
     <AssemblyTitle>Riftgate</AssemblyTitle>
     <Description>Alle Server. Ein Tor.</Description>
+    <!-- App-Icon (Explorer, Taskleiste, Startmenü). Erzeugt mit tools/Build-Icon.ps1 aus dem XAML-Logo. -->
+    <ApplicationIcon>Assets\riftgate.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +24,32 @@
   <ItemGroup>
     <PackageReference Include="WPF-UI" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Englisch steht in Strings.resx (Rückfallsprache), Deutsch in Strings.de.resx -->
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Aus Strings.resx erzeugt der Build die Klasse Riftgate.Resources.Strings
+         (eine Eigenschaft pro Text, z. B. Strings.Common_Ok). Kein Zusatzpaket nötig;
+         öffentlich, damit XAML sie per {x:Static res:Strings.Name} verwenden kann. -->
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>Riftgate.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- WPF übersetzt die XAML-Dateien normalerweise, bevor die Strings-Klasse erzeugt wird.
+       Damit {x:Static res:Strings...} in XAML funktioniert, die Sprachdateien vorher verarbeiten. -->
+  <Target Name="GenerateStringsBeforeXaml" BeforeTargets="MarkupCompilePass1" DependsOnTargets="PrepareResourceNames;ResGen" />
+  <!-- WPF baut dazu ein temporäres Hilfsprojekt (*_wpftmp), das die erzeugte Datei sonst nicht kennt -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('_wpftmp'))">
+    <Compile Include="$(IntermediateOutputPath)Strings.Designer.cs" />
   </ItemGroup>
 
   <ItemGroup>

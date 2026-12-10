@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Riftgate.Models;
+using Riftgate.Resources;
 using Riftgate.Services;
 
 namespace Riftgate.ViewModels;
@@ -25,14 +26,14 @@ public sealed partial class ConnectionEditorViewModel : ObservableObject
     /// <summary>Dialog für eine neue Verbindung.</summary>
     public ConnectionEditorViewModel()
     {
-        WindowTitle = "Neue Verbindung";
+        WindowTitle = Strings.Editor_NewTitle;
         PortText = DefaultRdpPort.ToString();
     }
 
     /// <summary>Dialog zum Bearbeiten einer bestehenden Verbindung.</summary>
     public ConnectionEditorViewModel(ConnectionNode existing)
     {
-        WindowTitle = "Verbindung bearbeiten";
+        WindowTitle = Strings.Editor_EditTitle;
         Name = existing.Name;
         IsSsh = existing.Protocol == Protocol.Ssh;
         Host = existing.Host;
@@ -138,15 +139,15 @@ public sealed partial class ConnectionEditorViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(Host))
         {
-            ErrorMessage = "Bitte einen Host (Servername oder IP-Adresse) eingeben.";
+            ErrorMessage = Strings.Editor_HostRequired;
         }
         else if (Host.Trim().Contains(' '))
         {
-            ErrorMessage = "Der Host darf keine Leerzeichen enthalten.";
+            ErrorMessage = Strings.Editor_HostNoSpaces;
         }
         else if (!int.TryParse(PortText.Trim(), out var port) || port is < 1 or > 65535)
         {
-            ErrorMessage = "Der Port muss eine Zahl zwischen 1 und 65535 sein.";
+            ErrorMessage = Strings.Editor_PortInvalid;
         }
 
         return ErrorMessage is null;

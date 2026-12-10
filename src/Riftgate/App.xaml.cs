@@ -1,10 +1,10 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
-using System.Windows.Media;
+using Riftgate.Resources;
 using Riftgate.Services;
 using Riftgate.ViewModels;
 using Riftgate.Views;
-using Wpf.Ui.Appearance;
 
 namespace Riftgate;
 
@@ -28,21 +28,37 @@ public partial class App : Application
         Log.Info($"Riftgate {typeof(App).Assembly.GetName().Version} gestartet, Windows {Environment.OSVersion.Version}");
         RegisterGlobalErrorHandlers();
 
-        // Akzentfarbe von WPF-UI auf unser Violett-Blau setzen (wirkt z. B. auf "Primary"-Buttons)
-        var accent = (Color)FindResource("AccentColor");
-        ApplicationAccentColorManager.Apply(accent, ApplicationTheme.Dark);
+        // Einstellungen zuerst laden: Die Sprache muss feststehen, bevor irgendein Text erscheint
+        _settingsService = new SettingsService(AppPaths.DataDirectory);
+        _settings = _settingsService.Load();
+        LanguageService.Apply(_settings.Language);
 
         // Verbindungen laden (bei kaputter Datei wird automatisch ein Backup verwendet)
         var store = new ConnectionStore(AppPaths.DataDirectory);
         var loadResult = store.Load();
 
-        // Einstellungen laden (Seitenleiste, aufgeklappte Ordner)
-        _settingsService = new SettingsService(AppPaths.DataDirectory);
-        _settings = _settingsService.Load();
-
         // Nach jeder Änderung im Baum wird sofort gespeichert
         _viewModel = new MainViewModel(loadResult.Items, _dialogs, items => store.Save(items), new SshLauncher());
         _viewModel.ApplySettings(_settings);
+
+        // Design (Hell/Dunkel) anwenden, bevor das Fenster erscheint, und bei jedem Wechsel sofort umschalten.
+        // Setzt auch die Akzentfarbe von WPF-UI auf unser Violett-Blau.
+        ThemeService.Apply(_viewModel.Theme);
+        _viewModel.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainViewModel.Theme))
+            {
+                ThemeService.Apply(_viewModel.Theme);
+
+                // Sofort speichern, damit die Wahl auch erhalten bleibt, wenn die App nicht normal beendet wird
+                SaveSettings();
+            }
+            else if (args.PropertyName == nameof(MainViewModel.Language))
+            {
+                SaveSettings();
+            }
+        };
+        _viewModel.RestartRequested += (_, _) => Restart();
 
         MainWindow = new MainWindow(_viewModel);
         MainWindow.Closing += (_, _) =>
@@ -56,6 +72,34 @@ public partial class App : Application
         MainWindow.Show();
 
         ShowLoadNotices(loadResult);
+    }
+
+    /// <summary>
+    /// Startet Riftgate neu (z. B. nach einem Sprachwechsel): neue Instanz starten, diese beenden.
+    /// Beim Beenden werden wie immer die Einstellungen gespeichert und alle Sitzungen getrennt.
+    /// </summary>
+    private void Restart()
+    {
+        var exe = Environment.ProcessPath;
+        if (exe is null)
+        {
+            Log.Warn("Neustart nicht möglich: Pfad der App unbekannt");
+            return;
+        }
+
+        SaveSettings();
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false })?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
+        {
+            Log.Error("Neustart fehlgeschlagen", ex);
+            return;
+        }
+
+        Log.Info("Neustart");
+        MainWindow?.Close();
     }
 
     /// <summary>Speichert Breite/Zustand der Seitenleiste und die aufgeklappten Ordner.</summary>
@@ -91,9 +135,8 @@ public partial class App : Application
             try
             {
                 _dialogs.ShowMessage(
-                    "Unerwarteter Fehler",
-                    "In Riftgate ist ein unerwarteter Fehler aufgetreten. Die App läuft weiter.\n\n" +
-                    $"Details stehen im Log:\n{Log.Directory}");
+                    Strings.App_UnexpectedErrorTitle,
+                    string.Format(CultureInfo.CurrentCulture, Strings.App_UnexpectedErrorMessage, Log.Directory));
             }
             catch (Exception dialogError)
             {
@@ -115,39 +158,33 @@ public partial class App : Application
 
     /// <summary>
     /// Erklärt dem Benutzer beim Start einmal verständlich, falls beim Laden etwas nicht in Ordnung war.
-    /// (Die Texte wandern in Phase 5 in die Sprachdateien.)
     /// </summary>
     private void ShowLoadNotices(ConnectionLoadResult result)
     {
         var fileMessage = result.Status switch
         {
             ConnectionLoadStatus.RestoredFromBackup =>
-                "Die Verbindungsdatei war beschädigt. Riftgate hat die letzte lesbare Sicherung wiederhergestellt. " +
-                "Änderungen seit dieser Sicherung fehlen eventuell.\n\n" +
-                $"Die beschädigte Datei wurde aufbewahrt:\n{result.BrokenFilePath}",
+                string.Format(CultureInfo.CurrentCulture, Strings.App_FileRestoredFromBackup, result.BrokenFilePath),
             ConnectionLoadStatus.Unreadable =>
-                "Die Verbindungsdatei ist beschädigt, und es gibt keine lesbare Sicherung. Riftgate startet deshalb leer.\n\n" +
-                $"Die beschädigte Datei wurde aufbewahrt:\n{result.BrokenFilePath}",
+                string.Format(CultureInfo.CurrentCulture, Strings.App_FileUnreadable, result.BrokenFilePath),
             _ => null,
         };
 
         if (fileMessage is not null)
         {
-            _dialogs.ShowMessage("Verbindungsdatei beschädigt", fileMessage);
+            _dialogs.ShowMessage(Strings.App_FileDamagedTitle, fileMessage);
         }
 
         if (result.UnreadablePasswordCount > 0)
         {
+            // Einzahl und Mehrzahl sind eigene Texte, weil sich der ganze erste Satz ändert
             var count = result.UnreadablePasswordCount;
+            var firstSentence = count == 1
+                ? Strings.App_UnreadablePasswordsOne
+                : string.Format(CultureInfo.CurrentCulture, Strings.App_UnreadablePasswordsMany, count);
             _dialogs.ShowMessage(
-                "Passwörter neu eingeben",
-                $"{(count == 1 ? "Bei 1 Verbindung kann" : $"Bei {count} Verbindungen kann")} das gespeicherte Passwort " +
-                "auf diesem PC nicht gelesen werden.\n\n" +
-                "Das passiert, wenn die Daten von einem anderen PC oder Benutzerkonto stammen: Windows schützt die " +
-                "Passwörter so, dass nur das ursprüngliche Konto sie lesen kann.\n\n" +
-                "Die betroffenen Verbindungen sind im Baum mit einem gelben Warnzeichen markiert. " +
-                "Rechtsklick → „Passwort neu eingeben“.\n\n" +
-                "Tipp für den nächsten Umzug: Den Export mit Master-Passwort verwenden (folgt in einer späteren Version).");
+                Strings.App_UnreadablePasswordsTitle,
+                string.Format(CultureInfo.CurrentCulture, Strings.App_UnreadablePasswordsMessage, firstSentence));
         }
     }
 }

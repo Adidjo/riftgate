@@ -1,4 +1,5 @@
 using System.Globalization;
+using Riftgate.Resources;
 
 namespace Riftgate.Rdp;
 
@@ -12,8 +13,10 @@ public sealed record RdpDisconnectInfo(string Message, bool IsError);
 /// in verständliche Meldungen auf Deutsch und Englisch.
 /// </summary>
 /// <remarks>
-/// Die Texte wandern in Phase 5 in die Sprachdateien (resx). Für Codes, die hier fehlen,
-/// wird die Beschreibung von Windows verwendet (in der Sprache von Windows).
+/// Die Texte stehen in den Sprachdateien (Resources/Strings*.resx): pro Code ein Schlüssel
+/// "RdpReason_&lt;Code&gt;" bzw. "RdpReason_Ext_&lt;Code&gt;". Hier steht nur, welche Codes bekannt sind
+/// und ob sie als Fehler gelten. Für Codes, die hier fehlen, wird die Beschreibung von Windows
+/// verwendet (in der Sprache von Windows).
 /// </remarks>
 public static class RdpDisconnectReasons
 {
@@ -26,47 +29,46 @@ public static class RdpDisconnectReasons
     /// <summary>Vom Server getrennt; Details stehen im erweiterten Grund.</summary>
     public const int RemoteByServer = 3;
 
-    /// <summary>Meldungen zu discReason: Code → (Deutsch, Englisch, ist Fehler).</summary>
-    private static readonly Dictionary<int, (string De, string En, bool IsError)> Reasons = new()
+    /// <summary>Bekannte discReason-Codes: Code → ist Fehler. Text unter "RdpReason_&lt;Code&gt;".</summary>
+    private static readonly Dictionary<int, bool> Reasons = new()
     {
-        [LocalDisconnect] = ("Die Verbindung wurde getrennt.", "The connection was closed.", false),
-        [RemoteByUser] = ("Die Sitzung wurde auf dem Server getrennt oder abgemeldet.", "The session was disconnected or logged off on the server.", false),
-        [RemoteByServer] = ("Der Server hat die Verbindung getrennt.", "The server closed the connection.", true),
-        [260] = ("Der Servername konnte nicht gefunden werden. Bitte Host/IP prüfen.", "The server name could not be found. Please check the host/IP.", true),
-        [520] = ("Der Server wurde nicht gefunden. Bitte Host/IP prüfen.", "The server was not found. Please check the host/IP.", true),
-        [516] = ("Der Server ist nicht erreichbar. Läuft er, ist Remotedesktop aktiviert, stimmt der Port und lässt die Firewall die Verbindung zu?",
-                 "The server cannot be reached. Is it running, is Remote Desktop enabled, is the port correct and does the firewall allow the connection?", true),
-        [264] = ("Zeitüberschreitung beim Verbinden. Der Server antwortet nicht.", "The connection timed out. The server does not respond.", true),
-        [1796] = ("Zeitüberschreitung beim Verbinden. Der Server antwortet nicht.", "The connection timed out. The server does not respond.", true),
-        [776] = ("Die IP-Adresse ist ungültig.", "The IP address is invalid.", true),
-        [1028] = ("Die Netzwerkverbindung wurde unterbrochen.", "The network connection was interrupted.", true),
-        [2308] = ("Die Netzwerkverbindung wurde unterbrochen.", "The network connection was interrupted.", true),
-        [1030] = ("Sicherheitsfehler beim Verbindungsaufbau (Verschlüsselung oder Zertifikat).", "A security error occurred while connecting (encryption or certificate).", true),
-        [2055] = ("Anmeldung fehlgeschlagen: Benutzername oder Passwort ist falsch.", "Logon failed: the user name or password is incorrect.", true),
-        [2567] = ("Anmeldung fehlgeschlagen: Diesen Benutzer gibt es nicht.", "Logon failed: this user does not exist.", true),
-        [2823] = ("Das Benutzerkonto ist deaktiviert.", "The user account is disabled.", true),
-        [3079] = ("Das Benutzerkonto unterliegt Einschränkungen (z. B. Anmeldezeiten).", "The user account is restricted (e.g. logon hours).", true),
-        [3335] = ("Das Benutzerkonto ist gesperrt.", "The user account is locked out.", true),
-        [3591] = ("Das Benutzerkonto ist abgelaufen.", "The user account has expired.", true),
-        [3847] = ("Das Passwort ist abgelaufen und muss geändert werden.", "The password has expired and must be changed.", true),
-        [4615] = ("Das Passwort muss vor der ersten Anmeldung geändert werden.", "The password must be changed before the first logon.", true),
-        [2056] = ("Problem mit der Remotedesktop-Lizenzierung auf dem Server.", "Remote Desktop licensing problem on the server.", true),
-        [2312] = ("Problem mit der Remotedesktop-Lizenzierung auf dem Server (Zeitüberschreitung).", "Remote Desktop licensing problem on the server (timeout).", true),
+        [LocalDisconnect] = false,
+        [RemoteByUser] = false,
+        [RemoteByServer] = true,
+        [260] = true,
+        [520] = true,
+        [516] = true,
+        [264] = true,
+        [1796] = true,
+        [776] = true,
+        [1028] = true,
+        [2308] = true,
+        [1030] = true,
+        [2055] = true,
+        [2567] = true,
+        [2823] = true,
+        [3079] = true,
+        [3335] = true,
+        [3591] = true,
+        [3847] = true,
+        [4615] = true,
+        [2056] = true,
+        [2312] = true,
     };
 
-    /// <summary>Meldungen zum erweiterten Grund (ExtendedDisconnectReason) des Servers.</summary>
-    private static readonly Dictionary<int, (string De, string En, bool IsError)> ExtendedReasons = new()
+    /// <summary>Bekannte erweiterte Gründe (ExtendedDisconnectReason): Code → ist Fehler. Text unter "RdpReason_Ext_&lt;Code&gt;".</summary>
+    private static readonly Dictionary<int, bool> ExtendedReasons = new()
     {
-        [1] = ("Die Sitzung wurde von einem Administrator oder Programm getrennt.", "The session was disconnected by an administrator or program.", false),
-        [2] = ("Die Sitzung wurde von einem Administrator oder Programm abgemeldet.", "The session was logged off by an administrator or program.", false),
-        [3] = ("Die Sitzung wurde wegen Inaktivität getrennt.", "The session was disconnected because it was idle.", false),
-        [4] = ("Die Anmeldung hat zu lange gedauert.", "The logon took too long.", true),
-        [5] = ("Jemand anderes hat sich mit dieser Sitzung verbunden.", "Another user connected to this session.", false),
-        [6] = ("Dem Server fehlt Arbeitsspeicher.", "The server is out of memory.", true),
-        [7] = ("Der Server hat die Verbindung abgelehnt.", "The server denied the connection.", true),
-        [9] = ("Dieser Benutzer darf sich nicht per Remotedesktop an diesem Server anmelden.", "This user is not allowed to log on to this server via Remote Desktop.", true),
-        [11] = ("Die Sitzung wurde auf dem Server getrennt.", "The session was disconnected on the server.", false),
-        [12] = ("Der Benutzer hat sich abgemeldet.", "The user logged off.", false),
+        [1] = false,
+        [2] = false,
+        [3] = false,
+        [4] = true,
+        [5] = false,
+        [6] = true,
+        [7] = true,
+        [9] = true,
+        [11] = false,
+        [12] = false,
     };
 
     /// <summary>
@@ -78,25 +80,27 @@ public static class RdpDisconnectReasons
     /// <param name="culture">Sprache; null = Sprache der Oberfläche.</param>
     public static RdpDisconnectInfo Describe(int reason, int extendedReason, string? windowsDescription, CultureInfo? culture = null)
     {
-        var german = (culture ?? CultureInfo.CurrentUICulture).TwoLetterISOLanguageName == "de";
-        string Pick((string De, string En, bool) entry) => german ? entry.De : entry.En;
+        var uiCulture = culture ?? CultureInfo.CurrentUICulture;
+
+        // Text aus der Sprachdatei; fehlt er (sollte nie passieren), wenigstens den Schlüssel zeigen
+        string Text(string key) => Strings.ResourceManager.GetString(key, uiCulture) ?? key;
 
         // Ein bekannter Grund vom Server ist genauer als der allgemeine Code
-        if (reason is RemoteByUser or RemoteByServer && ExtendedReasons.TryGetValue(extendedReason, out var ext))
+        if (reason is RemoteByUser or RemoteByServer && ExtendedReasons.TryGetValue(extendedReason, out var extIsError))
         {
-            return new RdpDisconnectInfo(Pick(ext), ext.IsError);
+            return new RdpDisconnectInfo(Text($"RdpReason_Ext_{extendedReason.ToString(CultureInfo.InvariantCulture)}"), extIsError);
         }
 
-        if (Reasons.TryGetValue(reason, out var known))
+        if (Reasons.TryGetValue(reason, out var isError))
         {
-            var message = Pick(known);
-            return new RdpDisconnectInfo(known.IsError ? $"{message} ({Code(reason, extendedReason)})" : message, known.IsError);
+            var message = Text($"RdpReason_{reason.ToString(CultureInfo.InvariantCulture)}");
+            return new RdpDisconnectInfo(isError ? $"{message} ({Code(reason, extendedReason)})" : message, isError);
         }
 
         // Unbekannter Code: Text von Windows, sonst allgemeine Meldung – immer mit Code für die Fehlersuche
         var fallback = !string.IsNullOrWhiteSpace(windowsDescription)
             ? windowsDescription
-            : german ? "Die Verbindung wurde unerwartet getrennt." : "The connection was closed unexpectedly.";
+            : Text("RdpReason_Unexpected");
         return new RdpDisconnectInfo($"{fallback} ({Code(reason, extendedReason)})", true);
     }
 

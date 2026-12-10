@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Riftgate.Models;
+using Riftgate.Resources;
 
 namespace Riftgate.ViewModels;
 
@@ -50,7 +51,7 @@ public sealed partial class ConnectionItemViewModel : TreeItemViewModel
                 names.Insert(0, folder.Name);
             }
 
-            return names.Count == 0 ? "Ohne Ordner" : string.Join(" › ", names);
+            return names.Count == 0 ? Strings.Tree_NoFolder : string.Join(" › ", names);
         }
     }
 

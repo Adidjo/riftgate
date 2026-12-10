@@ -18,6 +18,12 @@ public sealed class AppSettings
     /// <summary>IDs der Ordner, die im Baum aufgeklappt sind.</summary>
     public List<Guid> ExpandedFolderIds { get; set; } = [];
 
+    /// <summary>Sprache: "de", "en" oder null (= wie Windows). Wirkt nach einem Neustart.</summary>
+    public string? Language { get; set; }
+
+    /// <summary>Design: Dunkel (Standard), Hell oder wie Windows.</summary>
+    public AppTheme Theme { get; set; } = AppTheme.Dark;
+
     /// <summary>IDs der zuletzt geöffneten Verbindungen, die neueste zuerst (für die Startseite).</summary>
     public List<Guid> RecentConnectionIds { get; set; } = [];
 }

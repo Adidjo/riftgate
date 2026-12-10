@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Riftgate.Resources;
 
 namespace Riftgate.ViewModels;
 
@@ -77,13 +79,16 @@ public sealed partial class SessionTabViewModel : ObservableObject
     public bool IsDisconnected => State == SessionState.Disconnected;
 
     /// <summary>Kurzer Zustandstext für die Statusleiste.</summary>
-    public string StatusLine => State switch
-    {
-        SessionState.Connecting => $"Verbinde mit {Title} …",
-        SessionState.Connected => $"Verbunden: {Title}",
-        SessionState.Disconnected => $"Getrennt: {Title}",
-        _ => $"Geöffnet: {Title}",
-    };
+    public string StatusLine => string.Format(
+        CultureInfo.CurrentCulture,
+        State switch
+        {
+            SessionState.Connecting => Strings.Tab_StatusConnecting,
+            SessionState.Connected => Strings.Tab_StatusConnected,
+            SessionState.Disconnected => Strings.Tab_StatusDisconnected,
+            _ => Strings.Tab_StatusOpened,
+        },
+        Title);
 
     /// <summary>Die Ansicht meldet: Verbindungsaufbau läuft.</summary>
     public void ReportConnecting()

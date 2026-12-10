@@ -24,6 +24,9 @@ public sealed class DialogService : IDialogService
     public void ShowMessage(string title, string message) =>
         ShowModal(new MessageDialog(title, message, "OK", showCancel: false));
 
+    public void ShowSettings(SettingsViewModel settings) =>
+        ShowModal(new SettingsDialog(settings));
+
     /// <summary>Zeigt ein Fenster modal. True, wenn es mit OK/Speichern geschlossen wurde.</summary>
     private static bool ShowModal(Window dialog)
     {

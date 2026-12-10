@@ -9,7 +9,10 @@
                 <!-- WPF-UI: Fluent-Design-Grundlage (Dark Mode als Standard) -->
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
-                <!-- Eigene Farben und Stile von Riftgate -->
+                <!-- Farben von Riftgate (Dunkel als Standard). Der ThemeService tauscht diese Datei
+                     beim Umschalten gegen Colors.Light.xaml aus; sie muss deshalb an dieser Stelle bleiben. -->
+                <ResourceDictionary Source="Themes/Colors.Dark.xaml" />
+                <!-- Schriften und Stile von Riftgate -->
                 <ResourceDictionary Source="Themes/Riftgate.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

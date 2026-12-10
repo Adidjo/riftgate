@@ -26,8 +26,8 @@ public partial class MessageDialog : FluentWindow
             CancelButton.Visibility = Visibility.Collapsed;
         }
 
-        // Bei Löschen-Rückfragen bekommt "Abbrechen" den Fokus, damit Enter nicht versehentlich löscht
-        Loaded += (_, _) => (showCancel ? CancelButton : ConfirmButton).Focus();
+        // Wunsch des Benutzers: Enter bestätigt direkt (z. B. Entf → Enter löscht), Esc bricht ab
+        Loaded += (_, _) => ConfirmButton.Focus();
     }
 
     private void Confirm_Click(object sender, RoutedEventArgs e) => DialogResult = true;

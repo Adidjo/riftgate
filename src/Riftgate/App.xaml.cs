@@ -41,7 +41,7 @@ public partial class App : Application
         _settings = _settingsService.Load();
 
         // Nach jeder Änderung im Baum wird sofort gespeichert
-        _viewModel = new MainViewModel(loadResult.Items, _dialogs, items => store.Save(items));
+        _viewModel = new MainViewModel(loadResult.Items, _dialogs, items => store.Save(items), new SshLauncher());
         _viewModel.ApplySettings(_settings);
 
         MainWindow = new MainWindow(_viewModel);

@@ -17,6 +17,9 @@ public sealed class AppSettings
 
     /// <summary>IDs der Ordner, die im Baum aufgeklappt sind.</summary>
     public List<Guid> ExpandedFolderIds { get; set; } = [];
+
+    /// <summary>IDs der zuletzt geöffneten Verbindungen, die neueste zuerst (für die Startseite).</summary>
+    public List<Guid> RecentConnectionIds { get; set; } = [];
 }
 
 /// <summary>

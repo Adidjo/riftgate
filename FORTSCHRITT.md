@@ -9,7 +9,7 @@ Stand: 10.12.2026
 | 1 | Grundgerüst: Projekt, Git, Theme, Hauptfenster (Dummy-Daten) | ✅ fertig, auf dem privaten Laptop getestet |
 | 2 | Daten und Sicherheit: Datenmodell, Dialoge, JSON, DPAPI, Backups | ✅ fertig, auf dem privaten Laptop getestet (inkl. Drag & Drop) |
 | 3 | RDP: Einbettung, Status, Resize, Fehlerbehandlung, Logging | ✅ fertig, am echten Server getestet (Windows Server, NLA) |
-| 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH | offen |
+| 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH | ✅ fertig, getestet (SSH noch ohne echten SSH-Server) |
 | 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Willkommen, Einstellungen | offen |
 | 6 | Import/Export: mRemoteNG, verschlüsselter Export, portable Version | offen |
 | 7 | Verteilung: Velopack, GitHub Actions, Releases, README, Lizenz, Webseite | offen |
@@ -94,7 +94,7 @@ Stand: 10.12.2026
 - Tab schliessen / App beenden trennt die Sitzungen sauber (`Detach` → `Closed`, `CloseAllTabs`)
 - Logging: `Services/Log` (eigene Klasse, kein Paket), `%AppData%\Riftgate\logs\riftgate-JJJJMMTT.log`,
   14 Tage aufbewahrt, nie Passwörter. Globale Fehlerbehandlung: UI-Fehler werden geloggt und gemeldet, App läuft weiter
-- SSH-Tabs zeigen bis Phase 4 einen Platzhalter
+- SSH-Tabs zeigten bis Phase 4 einen Platzhalter (seit Phase 4: SSH extern in Windows Terminal)
 - Tests: `RdpDisconnectReasonsTests`, `SessionTabTests` (57 Tests insgesamt)
 - Noch nicht: Skalierung (DPI) an den Server weitergeben – bei hoher Windows-Skalierung wirkt der Remote-Desktop klein
 
@@ -107,17 +107,41 @@ Stand: 10.12.2026
 6. Tab schliessen und App beenden, während verbunden → kein Absturz
 7. Log unter `%AppData%\Riftgate\logs\` ansehen: Verbindungsablauf steht drin, kein Passwort
 
+## Phase 4 erledigt (Komfort) – am 10.12.2026 getestet
+- **Suche** (nach Test-Feedback umgebaut): Während der Suche ersetzt eine **flache Trefferliste** den Baum –
+  nur passende Verbindungen (Name oder Host, Gross-/Kleinschreibung egal), **keine Ordner**, Ordnerpfad klein darunter.
+  Der Baum selbst bleibt unverändert. „Keine Verbindung gefunden.“ bei 0 Treffern.
+  Im Suchfeld: Esc leert, Enter öffnet den ersten Treffer, Pfeil runter springt in die Treffer.
+  In der Trefferliste: Doppelklick/Enter öffnet, Rechtsklick-Menü, F2, Entf, Esc beendet die Suche.
+  Neue oder verschobene Einträge beenden die Suche, damit sie sichtbar sind
+- **Löschen-Rückfrage** (Wunsch des Benutzers): „Löschen“ ist vorausgewählt → Entf, Enter löscht; Esc bricht ab
+- **Tastenkürzel:** Ctrl+F (Suche), Ctrl+N (neue Verbindung), Ctrl+W (Tab schliessen), Ctrl+Tab / Ctrl+Shift+Tab
+  (Tab wechseln), im Baum F2 (umbenennen) und Entf (löschen); Kürzel stehen auch im Rechtsklick-Menü.
+  Hat eine RDP-Sitzung den Fokus, gehen die Tasten an den Server (gewollt)
+- **Zuletzt verwendet:** echte Liste (neueste zuerst, max. 6), in `settings.json` (`recentConnectionIds`) gespeichert;
+  gelöschte Verbindungen werden übersprungen
+- **SSH extern:** `Services/SshLauncher` öffnet `wt.exe new-tab --title <Name> ssh -p <Port> <user@host>`,
+  sonst `%SystemRoot%\System32\OpenSSH\ssh.exe` in einer Konsole, sonst verständliche Anleitung.
+  Host/Benutzer werden streng geprüft (kein führendes „-“, kein „;“, keine Leerzeichen) gegen Options-/Befehls-Injektion.
+  Kein Tab für SSH. Das gespeicherte Passwort wird **nicht** übergeben (ssh.exe kann das nicht sicher) – im Terminal eingeben
+- Tests: `SearchTests`, `RecentConnectionsTests`, `SshTests` (89 Tests insgesamt)
+
+### Testliste Phase 4
+1. Suche: Teil eines Namens, eine IP, einen Ordnernamen eingeben; Esc; Enter öffnet ersten Treffer; Pfeil runter
+2. Ctrl+F, Ctrl+N, Ctrl+W, Ctrl+Tab, Ctrl+Shift+Tab (Fokus nicht in der RDP-Sitzung); im Baum F2 und Entf
+3. Mehrere Verbindungen öffnen, alle Tabs schliessen → Startseite zeigt sie unter „Zuletzt verwendet“; nach Neustart noch da
+4. SSH-Verbindung öffnen → Windows Terminal mit `ssh -p … user@host`, Passwort dort eingeben
+
 ## Offen / als Nächstes
-- **Phase 4 (Komfort)** beginnen: Suche, Tastenkürzel (F2, Entf, Ctrl+N, Ctrl+W), „Zuletzt verwendet“, SSH extern
+- **Phase 5 (Feinschliff)** beginnen: Logo/Icon, Light/Dark, Deutsch/Englisch (resx), Willkommensbildschirm, Einstellungen
+- SSH an einem echten SSH-Server ausprobieren (Windows Terminal öffnet sich, Passwort dort eingeben)
 - Hinweis aus Phase 3: Lernt man eine Verbindung versehentlich als SSH an, zeigt der Tab nur den Platzhalter
   (so geschehen beim ersten Test mit DC01)
 - Phase 2 am 10.12.2026 auf dem privaten Laptop getestet: alle 47 Unit-Tests grün, Testliste 1–8 vom Benutzer
   bestätigt, connections.json ohne Klartext-Passwort
-- Tastenkürzel F2, Entf, Ctrl+N folgen in Phase 4
 - Knopf „Aus mRemoteNG importieren“ auf der Startseite auf Wunsch entfernt (der Import kommt in Phase 6;
   wo er dann erscheint, z. B. im Willkommensbildschirm, mit dem Benutzer klären)
 - Knopf Hell/Dunkel zeigt vorerst nur einen Hinweis in der Statusleiste
-- „Zuletzt verwendet“ zeigt noch Platzhalter (die ersten 3 Verbindungen), echte Liste in Phase 4
 
 ### Testliste Phase 2
 1. `dotnet test --solution Riftgate.slnx` – alle Tests grün

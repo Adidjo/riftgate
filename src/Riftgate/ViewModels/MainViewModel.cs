@@ -18,16 +18,26 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Standardbreite der aufgeklappten Seitenleiste in Pixeln.</summary>
     public const double DefaultSidebarWidth = 300;
 
+    /// <summary>So viele Kacheln zeigt "Zuletzt verwendet" höchstens.</summary>
+    public const int MaxRecentConnections = 6;
+
     private readonly IDialogService _dialogs;
     private readonly Action<IReadOnlyList<TreeNode>> _save;
+    private readonly ISshLauncher? _sshLauncher;
 
     /// <param name="rootItems">Einträge der obersten Ebene (Verbindungen ohne Ordner und Ordner).</param>
     /// <param name="dialogs">Öffnet Dialoge (in Tests ein Ersatz).</param>
     /// <param name="save">Speichert den ganzen Baum (in der App: <see cref="ConnectionStore.Save"/>).</param>
-    public MainViewModel(IEnumerable<TreeNode> rootItems, IDialogService dialogs, Action<IReadOnlyList<TreeNode>> save)
+    /// <param name="sshLauncher">Öffnet SSH extern. Null (in Tests): SSH wird nicht gestartet.</param>
+    public MainViewModel(
+        IEnumerable<TreeNode> rootItems,
+        IDialogService dialogs,
+        Action<IReadOnlyList<TreeNode>> save,
+        ISshLauncher? sshLauncher = null)
     {
         _dialogs = dialogs;
         _save = save;
+        _sshLauncher = sshLauncher;
 
         // Verbindungen ohne Ordner stehen ganz oben, danach die Ordner
         var items = rootItems.ToList();
@@ -44,12 +54,6 @@ public sealed partial class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(HasOpenTabs));
             UpdateStatus();
         };
-
-        // Platzhalter für "Zuletzt verwendet" – in Phase 4 kommen echte Daten
-        foreach (var connection in AllConnections().Take(3))
-        {
-            RecentConnections.Add(connection);
-        }
 
         RecentConnections.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasRecentConnections));
 
@@ -106,6 +110,19 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Text im Suchfeld. Sucht live in Name und Host der Verbindungen.</summary>
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
+
+    /// <summary>Ob gerade gesucht wird (Suchfeld nicht leer). Dann zeigt die Seitenleiste die Trefferliste statt des Baums.</summary>
+    public bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
+
+    /// <summary>Treffer der Suche: nur passende Verbindungen, ohne Ordner.</summary>
+    public ObservableCollection<ConnectionItemViewModel> SearchResults { get; } = [];
+
+    /// <summary>Ob die Suche nichts gefunden hat (dann erscheint ein Hinweis).</summary>
+    public bool HasNoSearchResults => IsSearching && SearchResults.Count == 0;
+
     /// <summary>Versionsanzeige rechts unten, z. B. "Riftgate 0.1.0".</summary>
     public string VersionText { get; } = $"Riftgate {GetAppVersion()}";
 
@@ -148,6 +165,18 @@ public sealed partial class MainViewModel : ObservableObject
         {
             folder.IsExpanded = expanded.Contains(folder.Model.Id);
         }
+
+        // "Zuletzt verwendet": gelöschte Verbindungen werden einfach übersprungen
+        // (GroupBy, damit doppelte IDs, z. B. aus einer von Hand bearbeiteten Datei, nicht stören)
+        var connectionsById = AllConnections().GroupBy(c => c.Model.Id).ToDictionary(g => g.Key, g => g.First());
+        RecentConnections.Clear();
+        foreach (var id in settings.RecentConnectionIds.Distinct().Take(MaxRecentConnections))
+        {
+            if (connectionsById.TryGetValue(id, out var connection))
+            {
+                RecentConnections.Add(connection);
+            }
+        }
     }
 
     /// <summary>Schreibt Breite und Zustand der Seitenleiste in die Einstellungen (zum Speichern).</summary>
@@ -156,6 +185,7 @@ public sealed partial class MainViewModel : ObservableObject
         settings.SidebarWidth = SidebarWidth;
         settings.IsSidebarExpanded = IsSidebarExpanded;
         settings.ExpandedFolderIds = [.. AllFolders().Where(f => f.IsExpanded).Select(f => f.Model.Id)];
+        settings.RecentConnectionIds = [.. RecentConnections.Select(c => c.Model.Id)];
     }
 
     /// <summary>Hebt die Auswahl im Baum auf (z. B. Rechtsklick auf eine leere Fläche).</summary>
@@ -187,6 +217,44 @@ public sealed partial class MainViewModel : ObservableObject
             folder.IsSelected = true;
         }
     }
+
+    // ===== Suche =====
+
+    /// <summary>Öffnet den ersten Treffer der Suche (Enter im Suchfeld).</summary>
+    public void OpenFirstSearchResult()
+    {
+        if (SearchResults.FirstOrDefault() is { } first)
+        {
+            OpenConnection(first);
+        }
+    }
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+
+    /// <summary>
+    /// Füllt die Trefferliste: nur Verbindungen, deren Name oder Host den Suchbegriff enthält
+    /// (in der Reihenfolge des Baums). Ordner erscheinen nicht; der Baum selbst bleibt unverändert.
+    /// </summary>
+    private void ApplyFilter()
+    {
+        var term = SearchText.Trim();
+        SearchResults.Clear();
+        if (term.Length > 0)
+        {
+            foreach (var connection in AllConnections().Where(c => Matches(c, term)))
+            {
+                SearchResults.Add(connection);
+            }
+        }
+
+        OnPropertyChanged(nameof(IsSearching));
+        OnPropertyChanged(nameof(HasNoSearchResults));
+    }
+
+    /// <summary>Passt die Verbindung zum Suchbegriff? Auch über den Host (der aber nie angezeigt wird).</summary>
+    private static bool Matches(ConnectionItemViewModel connection, string term) =>
+        connection.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+        connection.Model.Host.Contains(term, StringComparison.OrdinalIgnoreCase);
 
     // ===== Ordner und Verbindungen verwalten =====
 
@@ -403,6 +471,15 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        RememberRecent(connection);
+
+        // SSH öffnet sich ausserhalb von Riftgate (Windows Terminal), dafür gibt es keinen Tab
+        if (connection.IsSsh)
+        {
+            OpenSsh(connection);
+            return;
+        }
+
         var tab = OpenTabs.FirstOrDefault(t => t.Connection == connection);
         if (tab is null)
         {
@@ -413,6 +490,66 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         SelectedTab = tab;
+    }
+
+    /// <summary>Startet eine SSH-Verbindung in Windows Terminal (oder einer Konsole) und meldet das Ergebnis.</summary>
+    private void OpenSsh(ConnectionItemViewModel connection)
+    {
+        var model = connection.Model;
+        if (string.IsNullOrWhiteSpace(model.Host))
+        {
+            _dialogs.ShowMessage("SSH", "Für diese Verbindung ist kein Host eingetragen. Bitte die Verbindung bearbeiten.");
+            return;
+        }
+
+        var result = _sshLauncher?.Launch(model) ?? SshLaunchResult.NotInstalled;
+        switch (result)
+        {
+            case SshLaunchResult.WindowsTerminal:
+                StatusText = $"SSH „{connection.Name}“ in Windows Terminal geöffnet";
+                break;
+
+            case SshLaunchResult.Console:
+                StatusText = $"SSH „{connection.Name}“ in einem Konsolenfenster geöffnet";
+                break;
+
+            case SshLaunchResult.InvalidData:
+                _dialogs.ShowMessage(
+                    "SSH",
+                    "Host oder Benutzername dieser Verbindung enthalten ungültige Zeichen (z. B. Leerzeichen oder „;“) " +
+                    "oder beginnen mit „-“. Bitte die Verbindung bearbeiten.");
+                break;
+
+            default:
+                _dialogs.ShowMessage(
+                    "SSH nicht verfügbar",
+                    "Für SSH braucht Riftgate Windows Terminal oder den OpenSSH-Client von Windows.\n\n" +
+                    "Den OpenSSH-Client fügst du so hinzu: Einstellungen → System → Optionale Features → " +
+                    "„Feature hinzufügen“ → „OpenSSH-Client“.");
+                break;
+        }
+    }
+
+    /// <summary>Setzt eine Verbindung an die erste Stelle von "Zuletzt verwendet".</summary>
+    private void RememberRecent(ConnectionItemViewModel connection)
+    {
+        var index = RecentConnections.IndexOf(connection);
+        if (index == 0)
+        {
+            return;
+        }
+
+        if (index > 0)
+        {
+            RecentConnections.Move(index, 0);
+            return;
+        }
+
+        RecentConnections.Insert(0, connection);
+        while (RecentConnections.Count > MaxRecentConnections)
+        {
+            RecentConnections.RemoveAt(RecentConnections.Count - 1);
+        }
     }
 
     /// <summary>Schliesst einen Tab (×-Button oder Mittelklick).</summary>
@@ -444,6 +581,29 @@ public sealed partial class MainViewModel : ObservableObject
         {
             SelectedTab = OpenTabs.Count == 0 ? null : OpenTabs[Math.Min(index, OpenTabs.Count - 1)];
         }
+    }
+
+    /// <summary>Schliesst den aktiven Tab (Ctrl+W).</summary>
+    [RelayCommand]
+    private void CloseSelectedTab() => CloseTab(SelectedTab);
+
+    /// <summary>Wechselt zum nächsten Tab, nach dem letzten wieder zum ersten (Ctrl+Tab).</summary>
+    [RelayCommand]
+    private void NextTab() => SwitchTab(+1);
+
+    /// <summary>Wechselt zum vorherigen Tab (Ctrl+Shift+Tab).</summary>
+    [RelayCommand]
+    private void PreviousTab() => SwitchTab(-1);
+
+    private void SwitchTab(int step)
+    {
+        if (OpenTabs.Count == 0)
+        {
+            return;
+        }
+
+        var index = SelectedTab is null ? 0 : OpenTabs.IndexOf(SelectedTab);
+        SelectedTab = OpenTabs[(index + step + OpenTabs.Count) % OpenTabs.Count];
     }
 
     /// <summary>Schliesst alle Tabs und trennt damit alle Sitzungen (beim Beenden der App).</summary>
@@ -492,6 +652,12 @@ public sealed partial class MainViewModel : ObservableObject
     /// </summary>
     private void Insert(TreeItemViewModel item, FolderItemViewModel? parent)
     {
+        // Ein neuer oder verschobener Eintrag soll sichtbar sein: laufende Suche beenden
+        if (IsSearching)
+        {
+            SearchText = string.Empty;
+        }
+
         if (parent is not null)
         {
             parent.Children.Add(item);
@@ -536,6 +702,12 @@ public sealed partial class MainViewModel : ObservableObject
 
         OnPropertyChanged(nameof(SummaryText));
         OnPropertyChanged(nameof(RootFolders));
+
+        // Umbenannte oder gelöschte Verbindungen: Trefferliste der laufenden Suche nachführen
+        if (IsSearching)
+        {
+            ApplyFilter();
+        }
     }
 
     /// <summary>

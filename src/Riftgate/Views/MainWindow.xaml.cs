@@ -301,11 +301,139 @@ public partial class MainWindow : FluentWindow
     }
 
     /// <summary>Lupe in der eingeklappten Leiste: Seitenleiste aufklappen und ins Suchfeld springen.</summary>
-    private void CollapsedSearch_Click(object sender, RoutedEventArgs e)
+    private void CollapsedSearch_Click(object sender, RoutedEventArgs e) => FocusSearch();
+
+    /// <summary>Ctrl+F: ins Suchfeld springen.</summary>
+    private void Find_Executed(object sender, ExecutedRoutedEventArgs e) => FocusSearch();
+
+    /// <summary>Seitenleiste aufklappen (falls nötig) und den Text im Suchfeld markieren.</summary>
+    private void FocusSearch()
     {
         _viewModel.IsSidebarExpanded = true;
 
         // Fokus erst setzen, wenn das Suchfeld sichtbar und gelayoutet ist
-        Dispatcher.BeginInvoke(() => SearchBox.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+        Dispatcher.BeginInvoke(
+            () =>
+            {
+                TakeKeyboardFromSession();
+                SearchBox.Focus();
+                SearchBox.SelectAll();
+            },
+            System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>
+    /// Tasten im Suchfeld: Esc leert die Suche, Enter öffnet den ersten Treffer,
+    /// Pfeil runter springt in den Baum.
+    /// </summary>
+    private void SearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Escape:
+                _viewModel.SearchText = string.Empty;
+                e.Handled = true;
+                break;
+
+            case Key.Enter:
+                _viewModel.OpenFirstSearchResult();
+                e.Handled = true;
+                break;
+
+            case Key.Down:
+                if (_viewModel.IsSearching)
+                {
+                    FocusSearchResults();
+                }
+                else
+                {
+                    FocusTree();
+                }
+
+                e.Handled = true;
+                break;
+        }
+    }
+
+    /// <summary>Setzt den Fokus auf den ersten Treffer der Suche.</summary>
+    private void FocusSearchResults()
+    {
+        if (SearchResultList.Items.Count == 0)
+        {
+            return;
+        }
+
+        SearchResultList.SelectedIndex = 0;
+        Dispatcher.BeginInvoke(
+            () => (SearchResultList.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem)?.Focus(),
+            System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>Doppelklick auf einen Treffer öffnet die Verbindung.</summary>
+    private void SearchResultList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is FrameworkElement { DataContext: ConnectionItemViewModel connection })
+        {
+            _viewModel.OpenConnectionCommand.Execute(connection);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Enter auf einem Treffer öffnet ihn, Esc beendet die Suche (Bedienung per Tastatur).</summary>
+    private void SearchResultList_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && SearchResultList.SelectedItem is ConnectionItemViewModel connection)
+        {
+            _viewModel.OpenConnectionCommand.Execute(connection);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            _viewModel.SearchText = string.Empty;
+            SearchBox.Focus();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Setzt den Fokus in den Baum: auf den ausgewählten oder den ersten Eintrag.</summary>
+    private void FocusTree()
+    {
+        var target = _viewModel.SelectedItem ?? _viewModel.RootItems.FirstOrDefault();
+        if (target is null)
+        {
+            return;
+        }
+
+        target.IsSelected = true;
+        Dispatcher.BeginInvoke(
+            () =>
+            {
+                // Der Container (TreeViewItem) existiert erst nach dem Layout
+                if (FindContainer(ConnectionTree, target) is { } container)
+                {
+                    container.Focus();
+                }
+            },
+            System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>Sucht das TreeViewItem zu einem Eintrag (rekursiv durch aufgeklappte Ordner).</summary>
+    private static System.Windows.Controls.TreeViewItem? FindContainer(ItemsControl parent, object item)
+    {
+        if (parent.ItemContainerGenerator.ContainerFromItem(item) is System.Windows.Controls.TreeViewItem direct)
+        {
+            return direct;
+        }
+
+        foreach (var child in parent.Items)
+        {
+            if (parent.ItemContainerGenerator.ContainerFromItem(child) is System.Windows.Controls.TreeViewItem { IsExpanded: true } childContainer &&
+                FindContainer(childContainer, item) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 }

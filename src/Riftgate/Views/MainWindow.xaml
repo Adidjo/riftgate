@@ -23,9 +23,19 @@
                  FontSize="13">
 
     <!-- Tastenkürzel (weitere folgen in Phase 4) -->
+    <!-- Tastenkürzel für das ganze Fenster. Hat eine RDP-Sitzung den Fokus, gehen die Tasten an den Server. -->
     <Window.InputBindings>
         <KeyBinding Key="B" Modifiers="Control" Command="{Binding ToggleSidebarCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewConnectionCommand}" />
+        <KeyBinding Key="W" Modifiers="Control" Command="{Binding CloseSelectedTabCommand}" />
+        <KeyBinding Key="Tab" Modifiers="Control" Command="{Binding NextTabCommand}" />
+        <KeyBinding Key="Tab" Modifiers="Control+Shift" Command="{Binding PreviousTabCommand}" />
     </Window.InputBindings>
+
+    <!-- Ctrl+F ist das Standard-Kürzel von "Suchen" und springt ins Suchfeld -->
+    <Window.CommandBindings>
+        <CommandBinding Command="ApplicationCommands.Find" Executed="Find_Executed" />
+    </Window.CommandBindings>
 
     <Window.Resources>
 
@@ -129,13 +139,13 @@
                       CommandParameter="{Binding}">
                 <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE8C8;" /></MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="_Umbenennen..."
+            <MenuItem Header="_Umbenennen..." InputGestureText="F2"
                       Command="{Binding PlacementTarget.Tag.RenameCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                       CommandParameter="{Binding}">
                 <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE8AC;" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="_Löschen"
+            <MenuItem Header="_Löschen" InputGestureText="Entf"
                       Command="{Binding PlacementTarget.Tag.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                       CommandParameter="{Binding}">
                 <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" /></MenuItem.Icon>
@@ -154,13 +164,13 @@
                 <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE8F4;" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="Umbe_nennen..."
+            <MenuItem Header="Umbe_nennen..." InputGestureText="F2"
                       Command="{Binding PlacementTarget.Tag.RenameCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                       CommandParameter="{Binding}">
                 <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE8AC;" /></MenuItem.Icon>
             </MenuItem>
             <Separator />
-            <MenuItem Header="_Löschen"
+            <MenuItem Header="_Löschen" InputGestureText="Entf"
                       Command="{Binding PlacementTarget.Tag.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                       CommandParameter="{Binding}">
                 <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" /></MenuItem.Icon>
@@ -183,6 +193,14 @@
                     <Setter Property="ContextMenu" Value="{StaticResource FolderContextMenu}" />
                 </DataTrigger>
             </Style.Triggers>
+        </Style>
+
+        <!-- Einträge der Trefferliste: gleiches Kontextmenü wie im Baum -->
+        <Style x:Key="SearchResultItemStyle" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+            <Setter Property="ContextMenu" Value="{StaticResource ConnectionContextMenu}" />
         </Style>
 
         <!-- ===== Tab-Leiste =====
@@ -238,7 +256,8 @@
             <rdp:RdpSessionView />
         </DataTemplate>
 
-        <!-- SSH: Platzhalter, SSH folgt in Phase 4 -->
+        <!-- SSH öffnet sich in Windows Terminal, nicht im Tab. Dieser Hinweis erscheint nur, wenn eine
+             offene RDP-Verbindung nachträglich auf SSH umgestellt wird. -->
         <DataTemplate x:Key="SshPlaceholderTemplate">
             <Border Margin="10" CornerRadius="8" Background="{StaticResource SessionBackgroundBrush}">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -247,7 +266,7 @@
                     <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center"
                                Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Connection.FolderPath}" />
                     <TextBlock Margin="0,16,0,0" HorizontalAlignment="Center"
-                               Foreground="{StaticResource TextMutedBrush}" Text="SSH-Verbindungen folgen in Phase 4." />
+                               Foreground="{StaticResource TextMutedBrush}" Text="SSH-Verbindungen öffnen sich in Windows Terminal. Diesen Tab schliessen und die Verbindung neu öffnen." />
                 </StackPanel>
             </Border>
         </DataTemplate>
@@ -319,11 +338,15 @@
                                     ToolTip="Neue Verbindung (Ctrl+N)" AutomationProperties.Name="Neue Verbindung" />
                         </Grid>
 
-                        <!-- Suchfeld (Filter-Funktion folgt in Phase 4) -->
+                        <!-- Suchfeld: filtert den Baum live nach Name und Host.
+                             Esc leert, Enter öffnet den ersten Treffer, Pfeil runter springt in den Baum. -->
                         <Grid Grid.Row="1" Margin="10,0,10,8">
                             <ui:TextBox x:Name="SearchBox"
                                         PlaceholderText="Suchen..."
                                         Padding="10,6,60,6"
+                                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                        PreviewKeyDown="SearchBox_PreviewKeyDown"
+                                        ToolTip="Nach Name oder Host suchen (Ctrl+F)"
                                         AutomationProperties.Name="Verbindungen durchsuchen">
                                 <ui:TextBox.Icon>
                                     <ui:FontIcon Glyph="&#xE721;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
@@ -354,11 +377,19 @@
                                   DragLeave="ConnectionTree_DragLeave"
                                   Drop="ConnectionTree_Drop"
                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="{Binding IsSearching, Converter={StaticResource InverseBoolToVisibility}}"
                                   AutomationProperties.Name="Verbindungsbaum">
+                            <!-- Nur im Baum, damit F2/Entf im Suchfeld normal funktionieren -->
+                            <TreeView.InputBindings>
+                                <KeyBinding Key="F2" Command="{Binding RenameCommand}"
+                                            CommandParameter="{Binding SelectedItem, ElementName=ConnectionTree}" />
+                                <KeyBinding Key="Delete" Command="{Binding DeleteCommand}"
+                                            CommandParameter="{Binding SelectedItem, ElementName=ConnectionTree}" />
+                            </TreeView.InputBindings>
                             <!-- Rechtsklick auf eine leere Fläche: neu auf oberster Ebene anlegen -->
                             <TreeView.ContextMenu>
                                 <ContextMenu>
-                                    <MenuItem Header="Neue _Verbindung..." Command="{Binding NewConnectionCommand}">
+                                    <MenuItem Header="Neue _Verbindung..." InputGestureText="Ctrl+N" Command="{Binding NewConnectionCommand}">
                                         <MenuItem.Icon><TextBlock Style="{StaticResource IconText}" Text="&#xE710;" /></MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem Header="Neuer _Ordner..." Command="{Binding NewFolderCommand}">
@@ -367,6 +398,47 @@
                                 </ContextMenu>
                             </TreeView.ContextMenu>
                         </TreeView>
+
+                        <!-- Trefferliste während der Suche: nur passende Verbindungen, ohne Ordner.
+                             Ordnerpfad klein darunter; Doppelklick/Enter öffnet, F2/Entf wie im Baum. -->
+                        <ListBox x:Name="SearchResultList"
+                                 Grid.Row="2"
+                                 Margin="4,0,4,4"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ItemsSource="{Binding SearchResults}"
+                                 ItemContainerStyle="{StaticResource SearchResultItemStyle}"
+                                 MouseDoubleClick="SearchResultList_MouseDoubleClick"
+                                 KeyDown="SearchResultList_KeyDown"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}"
+                                 AutomationProperties.Name="Suchergebnisse">
+                            <ListBox.InputBindings>
+                                <KeyBinding Key="F2" Command="{Binding RenameCommand}"
+                                            CommandParameter="{Binding SelectedItem, ElementName=SearchResultList}" />
+                                <KeyBinding Key="Delete" Command="{Binding DeleteCommand}"
+                                            CommandParameter="{Binding SelectedItem, ElementName=SearchResultList}" />
+                            </ListBox.InputBindings>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ConnectionItemViewModel}">
+                                    <StackPanel Margin="0,4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontSize="14" Style="{StaticResource ProtocolIcon}" />
+                                            <TextBlock Margin="10,0,0,0" VerticalAlignment="Center"
+                                                       Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Margin="24,2,0,0" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                                   Text="{Binding FolderPath}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Hinweis, wenn die Suche nichts findet -->
+                        <TextBlock Grid.Row="2" Margin="16,12" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                   TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}"
+                                   Text="Keine Verbindung gefunden."
+                                   Visibility="{Binding HasNoSearchResults, Converter={StaticResource BoolToVisibility}}" />
 
                         <!-- Fusszeile -->
                         <Border Grid.Row="3" Padding="14,8,8,8" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0">

@@ -307,8 +307,9 @@ Stand: 10.12.2026
    `git push origin v1.0.0` (oder eine andere Versionsnummer)
 
 ## Offen / als Nächstes
-- **Echter Update-Test**: Die lokal installierte Testversion 0.1.0 sollte beim nächsten Start unten rechts
-  „Update 1.0.0 verfügbar“ zeigen → Klick → Riftgate startet als 1.0.0
+- ✅ Echter Update-Test am 10.12.2026 vom Benutzer bestätigt: installierte 0.1.0 zeigte „Update 1.0.0
+  verfügbar“ und lief nach dem Klick als 1.0.0
+- Optional später: Code-Signierung (Zertifikat), SSH mit Schlüsseldatei
 - Neue Version veröffentlichen: CHANGELOG ergänzen, `git tag vX.Y.Z`, `git push origin vX.Y.Z`
   (Release-Beschreibung danach mit `gh release edit` oder auf GitHub ergänzen)
 - Später möglich: SSH-Anmeldung mit Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“

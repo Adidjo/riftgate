@@ -39,7 +39,54 @@ internal sealed class FakeDialogService : IDialogService
 
     public byte[]? AskForPassword(string title, string label) => PasswordAnswer;
 
-    public void ShowMessage(string title, string message) => ShownMessages.Add(title);
+    public void ShowMessage(string title, string message)
+    {
+        ShownMessages.Add(title);
+        ShownMessageTexts.Add(message);
+    }
+
+    /// <summary>Alle angezeigten Hinweise (Text).</summary>
+    public List<string> ShownMessageTexts { get; } = [];
+
+    /// <summary>Antwort auf Rückfragen mit drei Möglichkeiten (z. B. Ersetzen/Hinzufügen).</summary>
+    public DialogChoice ChoiceAnswer { get; set; } = DialogChoice.Primary;
+
+    /// <summary>Wie oft eine Rückfrage mit drei Möglichkeiten kam.</summary>
+    public int ChoiceCount { get; private set; }
+
+    public DialogChoice Choose(string title, string message, string primaryText, string secondaryText)
+    {
+        ChoiceCount++;
+        return ChoiceAnswer;
+    }
+
+    /// <summary>Antwort auf die Export-Optionen (null = Abbrechen). Das Passwort wird bei jedem Aufruf neu kopiert.</summary>
+    public string? ExportMasterPassword { get; set; } = "Umzug-2026!";
+
+    public bool ExportCanceled { get; set; }
+
+    public ExportOptions? AskExportOptions() =>
+        ExportCanceled ? null : new ExportOptions(ExportMasterPassword is null ? null : System.Text.Encoding.UTF8.GetBytes(ExportMasterPassword));
+
+    /// <summary>Antworten auf die Master-Passwort-Abfrage beim Import, der Reihe nach (null = Abbrechen).</summary>
+    public Queue<string?> ImportMasterPasswords { get; } = new();
+
+    /// <summary>Bei jeder Abfrage: ob der Hinweis "falsches Passwort" gezeigt wurde.</summary>
+    public List<bool> MasterPasswordWrongHints { get; } = [];
+
+    public byte[]? AskMasterPassword(bool wasWrong)
+    {
+        MasterPasswordWrongHints.Add(wasWrong);
+        var answer = ImportMasterPasswords.Count > 0 ? ImportMasterPasswords.Dequeue() : null;
+        return answer is null ? null : System.Text.Encoding.UTF8.GetBytes(answer);
+    }
+
+    /// <summary>Antwort auf "Speichern unter" / "Öffnen" (null = Abbrechen).</summary>
+    public string? FilePathAnswer { get; set; }
+
+    public string? AskExportFilePath(string suggestedFileName) => FilePathAnswer;
+
+    public string? AskImportFilePath() => FilePathAnswer;
 
     /// <summary>Das zuletzt "geöffnete" Einstellungsfenster.</summary>
     public SettingsViewModel? ShownSettings { get; private set; }

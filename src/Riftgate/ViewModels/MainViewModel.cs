@@ -575,6 +575,250 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    // ===== Export und Import (Einstellungen → Daten & Umzug) =====
+
+    /// <summary>
+    /// Exportiert alle Verbindungen in eine Datei: mit Passwörtern (verschlüsselt mit Master-Passwort)
+    /// oder ohne Passwörter. Die Verschlüsselung (PBKDF2 mit 600 000 Durchläufen) läuft im Hintergrund.
+    /// </summary>
+    [RelayCommand]
+    public async Task ExportConnectionsAsync()
+    {
+        var items = CurrentNodes();
+        if (items.Count == 0)
+        {
+            _dialogs.ShowMessage(Strings.Export_Title, Strings.Export_NothingToExport);
+            return;
+        }
+
+        var options = _dialogs.AskExportOptions();
+        if (options is null)
+        {
+            return;
+        }
+
+        var password = options.MasterPassword;
+        try
+        {
+            var path = _dialogs.AskExportFilePath(Format(Strings.Export_DefaultFileName, DateTime.Now));
+            if (path is null)
+            {
+                return;
+            }
+
+            var (file, summary) = await Task.Run(() =>
+            {
+                var bytes = ConnectionExport.Create(items, password, out var result);
+                return (bytes, result);
+            });
+            await File.WriteAllBytesAsync(path, file);
+
+            Log.Info($"Export: {summary.Connections} Verbindungen, {summary.Folders} Ordner, {summary.Passwords} Passwörter " +
+                     $"({(password is null ? "ohne Passwörter, unverschlüsselt" : "verschlüsselt")}), " +
+                     $"{summary.SkippedPasswords} Passwörter nicht lesbar → {path}");
+
+            var message = Format(Strings.Export_Done, ContentText(summary), path);
+            if (password is null)
+            {
+                message += "\n\n" + Strings.Export_DoneWithoutPasswords;
+            }
+            else if (summary.SkippedPasswords > 0)
+            {
+                message += "\n\n" + Format(Strings.Export_SkippedPasswords, summary.SkippedPasswords);
+            }
+
+            _dialogs.ShowMessage(Strings.Export_Title, message);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn("Export: Datei konnte nicht geschrieben werden", ex);
+            _dialogs.ShowMessage(Strings.Export_Title, Format(Strings.Export_WriteFailed, ex.Message));
+        }
+        finally
+        {
+            if (password is not null)
+            {
+                System.Security.Cryptography.CryptographicOperations.ZeroMemory(password);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Importiert Verbindungen aus einer Export-Datei. Gibt es schon Verbindungen, wird gefragt:
+    /// alles ersetzen (z. B. beim Umzug) oder in einem neuen Ordner hinzufügen.
+    /// </summary>
+    [RelayCommand]
+    public async Task ImportConnectionsAsync()
+    {
+        var path = _dialogs.AskImportFilePath();
+        if (path is null)
+        {
+            return;
+        }
+
+        ExportFileEnvelope envelope;
+        try
+        {
+            envelope = ConnectionExport.ReadEnvelope(await File.ReadAllBytesAsync(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn($"Import: Datei konnte nicht gelesen werden: {path}", ex);
+            _dialogs.ShowMessage(Strings.Import_Title, Format(Strings.Import_ReadFailed, ex.Message));
+            return;
+        }
+        catch (ExportFormatException ex)
+        {
+            Log.Warn($"Import: keine gültige Export-Datei: {path}", ex);
+            _dialogs.ShowMessage(Strings.Import_Title, Strings.Import_InvalidFile);
+            return;
+        }
+
+        var opened = await OpenExportFileAsync(envelope);
+        if (opened is null)
+        {
+            return;
+        }
+
+        var (items, summary) = opened.Value;
+        if (items.Count == 0)
+        {
+            _dialogs.ShowMessage(Strings.Import_Title, Strings.Import_Empty);
+            return;
+        }
+
+        var replace = true;
+        if (RootItems.Count > 0)
+        {
+            var choice = _dialogs.Choose(
+                Strings.Import_Title,
+                Format(Strings.Import_AskMode, ConnectionCountText(AllConnections().Count()), ContentText(summary)),
+                Strings.Import_Replace,
+                Strings.Import_Add);
+            if (choice == DialogChoice.Cancel)
+            {
+                return;
+            }
+
+            replace = choice == DialogChoice.Primary;
+        }
+
+        if (replace)
+        {
+            ReplaceAll(items);
+        }
+        else
+        {
+            AddAsFolder(items);
+        }
+
+        Persist();
+        Log.Info($"Import: {summary.Connections} Verbindungen, {summary.Folders} Ordner, {summary.Passwords} Passwörter " +
+                 $"({(replace ? "ersetzt" : "hinzugefügt")}) aus {path}");
+        _dialogs.ShowMessage(Strings.Import_Title, Format(Strings.Import_Done, ContentText(summary)));
+    }
+
+    /// <summary>
+    /// Öffnet den Inhalt der Datei; fragt bei Bedarf nach dem Master-Passwort (bei falschem Passwort erneut).
+    /// Null bei Abbrechen oder unlesbarer Datei.
+    /// </summary>
+    private async Task<(List<TreeNode> Items, ExportSummary Summary)?> OpenExportFileAsync(ExportFileEnvelope envelope)
+    {
+        var wasWrong = false;
+        while (true)
+        {
+            byte[]? password = null;
+            if (envelope.Encryption is not null)
+            {
+                password = _dialogs.AskMasterPassword(wasWrong);
+                if (password is null)
+                {
+                    return null;
+                }
+            }
+
+            try
+            {
+                return await Task.Run(() =>
+                {
+                    var items = ConnectionExport.Open(envelope, password, out var summary);
+                    return (items, summary);
+                });
+            }
+            catch (WrongMasterPasswordException)
+            {
+                Log.Info("Import: Master-Passwort falsch (oder Datei verändert)");
+                wasWrong = true;
+            }
+            catch (ExportFormatException ex)
+            {
+                Log.Warn("Import: Inhalt der Datei unlesbar", ex);
+                _dialogs.ShowMessage(Strings.Import_Title, Strings.Import_InvalidFile);
+                return null;
+            }
+            finally
+            {
+                if (password is not null)
+                {
+                    System.Security.Cryptography.CryptographicOperations.ZeroMemory(password);
+                }
+            }
+        }
+    }
+
+    /// <summary>Ersetzt den ganzen Baum (vorher Tabs schliessen). Die IDs aus der Datei bleiben erhalten.</summary>
+    private void ReplaceAll(List<TreeNode> items)
+    {
+        CloseAllTabs();
+        SearchText = string.Empty;
+        RecentConnections.Clear();
+        RootItems.Clear();
+
+        // Wie beim Laden: Verbindungen ohne Ordner oben, dann die Ordner
+        foreach (var node in items.OfType<ConnectionNode>().Concat<TreeNode>(items.OfType<FolderNode>()))
+        {
+            RootItems.Add(TreeItemViewModel.Create(node, parent: null));
+        }
+
+        RefreshAfterChange();
+    }
+
+    /// <summary>
+    /// Fügt die Einträge in einem neuen Ordner "Importiert &lt;Datum&gt;" hinzu. Alle bekommen neue IDs,
+    /// damit es keine Überschneidungen mit vorhandenen Einträgen gibt (z. B. bei doppeltem Import).
+    /// </summary>
+    private void AddAsFolder(List<TreeNode> items)
+    {
+        AssignNewIds(items);
+        var folder = new FolderNode { Name = Format(Strings.Import_FolderName, DateTime.Now) };
+        folder.Children.AddRange(items.OfType<ConnectionNode>().Concat<TreeNode>(items.OfType<FolderNode>()));
+
+        var item = TreeItemViewModel.Create(folder, parent: null);
+        Insert(item, parent: null);
+        item.IsExpanded = true;
+        Select(item);
+    }
+
+    private static void AssignNewIds(IEnumerable<TreeNode> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            node.Id = Guid.NewGuid();
+            if (node is FolderNode folder)
+            {
+                AssignNewIds(folder.Children);
+            }
+        }
+    }
+
+    /// <summary>Inhalt einer Datei als Text, z. B. "3 Verbindungen in 2 Ordnern".</summary>
+    private static string ContentText(ExportSummary summary) =>
+        Format(
+            Strings.Export_Content,
+            ConnectionCountText(summary.Connections),
+            Format(summary.Folders == 1 ? Strings.Export_FolderCountOne : Strings.Export_FolderCountMany, summary.Folders),
+            summary.Passwords);
+
     // ===== Design =====
 
     /// <summary>
@@ -711,20 +955,26 @@ public sealed partial class MainViewModel : ObservableObject
     /// </summary>
     private void Persist()
     {
-        foreach (var folder in RootItems.OfType<FolderItemViewModel>())
-        {
-            folder.SyncChildrenToModel();
-        }
-
         try
         {
-            _save([.. RootItems.Select(i => i.Node)]);
+            _save(CurrentNodes());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Warn("Verbindungen konnten nicht gespeichert werden", ex);
             _dialogs.ShowMessage(Strings.MainVm_SaveFailedTitle, Format(Strings.MainVm_SaveFailedMessage, ex.Message));
         }
+    }
+
+    /// <summary>Der aktuelle Baum als Daten (Reihenfolge der Ordnerinhalte vorher ins Model übernehmen).</summary>
+    private List<TreeNode> CurrentNodes()
+    {
+        foreach (var folder in RootItems.OfType<FolderItemViewModel>())
+        {
+            folder.SyncChildrenToModel();
+        }
+
+        return [.. RootItems.Select(i => i.Node)];
     }
 
     /// <summary>Ändert sich der Zustand des aktiven Tabs (verbunden, getrennt ...), die Statusleiste nachführen.</summary>

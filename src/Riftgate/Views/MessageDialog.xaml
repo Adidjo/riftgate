@@ -28,6 +28,8 @@
             <!-- Enter = Bestätigen, Esc = Abbrechen -->
             <StackPanel Margin="0,22,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
                 <ui:Button x:Name="ConfirmButton" Style="{StaticResource AccentButton}" MinWidth="90" IsDefault="True" Click="Confirm_Click" />
+                <!-- Zweite Wahl (nur bei drei Möglichkeiten, z. B. Ersetzen / Hinzufügen / Abbrechen) -->
+                <ui:Button x:Name="SecondaryButton" Margin="8,0,0,0" MinWidth="90" Visibility="Collapsed" Click="Secondary_Click" />
                 <ui:Button x:Name="CancelButton" Margin="8,0,0,0" MinWidth="90" Content="{x:Static res:Strings.Common_Cancel}" IsCancel="True" />
             </StackPanel>
         </StackPanel>

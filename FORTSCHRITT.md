@@ -12,7 +12,8 @@ Stand: 10.12.2026
 | 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH extern | ✅ fertig, getestet (SSH extern seit Phase 5b ersetzt) |
 | 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Einstellungen (Willkommensbildschirm auf Wunsch entfernt) | ✅ fertig, vom Benutzer getestet (inkl. Taskleisten-Icon) |
 | 5b | SSH im Tab: SSH.NET + xterm.js in WebView2, Server-Schlüssel prüfen (ersetzt SSH extern) | ✅ fertig, vom Benutzer getestet (echter SSH-Server) |
-| 6 | Import/Export: verschlüsselter Export/Import, portable Version (kein mRemoteNG-Import) | offen |
+| 6a | Export/Import mit Master-Passwort, „Auf neuen PC umziehen“ (kein mRemoteNG-Import) | ✅ fertig, vom Benutzer getestet |
+| 6b | Portable Version (Daten neben der EXE, Passwörter mit Master-Passwort) | offen – Entsperren beim Start vorher mit dem Benutzer klären |
 | 7 | Verteilung: Velopack, GitHub Actions, Releases, README, Lizenz, Webseite | offen |
 
 ## Erledigt (Phase 1)
@@ -198,8 +199,42 @@ Stand: 10.12.2026
 9. Hell/Dunkel umschalten, während ein SSH-Tab offen ist → Terminal-Farben wechseln mit
 10. RDP- und SSH-Tabs gemischt offen, hin- und herwechseln → beide bleiben verbunden
 
+## Phase 6a (Export/Import, Umzug) – am 10.12.2026 vom Benutzer getestet, funktioniert
+- Entscheidungen des Benutzers: Export/Import in den **Einstellungen** (Bereich „Daten & Umzug“); beim Import
+  mit vorhandenen Verbindungen **nachfragen** (Alles ersetzen / Hinzufügen / Abbrechen); Phase 6 in 6a und 6b geteilt
+- `Services/ConnectionExport`: Dateiformat `.riftgate` (JSON-Hülle: `format`, `schemaVersion`, `exportedAt`,
+  `containsPasswords`, `encryption`, `data`)
+  - **Mit Passwörtern:** Inhalt mit AES-256-GCM verschlüsselt, Schlüssel per PBKDF2-SHA256 mit 600 000 Durchläufen
+    (in .NET eingebaut, kein Paket), Salt 16 Byte und Nonce 12 Byte zufällig, Kopfdaten als „Associated Data“
+    mitgeschützt. Passwörter werden aus DPAPI entschlüsselt und als Bytes (kein String) in den Inhalt geschrieben,
+    alle Klartext-Puffer danach genullt. Beim Import sofort wieder mit DPAPI für diesen PC verschlüsselt
+  - **Ohne Passwörter:** nicht verschlüsselt (Namen, Hosts, Benutzer, Notizen), Hinweis nach dem Export
+  - Auf diesem PC nicht lesbare Passwörter werden übersprungen und in der Meldung genannt
+  - Beim Import geprüft: Format, Version, Verfahren, Durchläufe (600 000 bis 10 Mio.); falsches Master-Passwort
+    oder veränderte Datei → erneute Abfrage mit Hinweis
+- Dialoge: `MasterPasswordDialog` (Export: mit/ohne Passwörter, Master-Passwort zweimal, mind. 8 Zeichen;
+  Import: einmal), `MessageDialog` mit optionalem dritten Knopf, Datei-Dialoge „Speichern unter“ / „Öffnen“
+- Import: **Alles ersetzen** = Tabs schliessen, Liste ersetzen (IDs aus der Datei bleiben; die bisherige Liste
+  liegt als Backup in `backups\`). **Hinzufügen** = neuer Ordner „Importiert &lt;Datum&gt;“, alle Einträge mit neuen IDs
+- Einstellungen: neuer Bereich „Daten & Umzug“ mit Anleitung „Auf neuen PC umziehen“ (3 Schritte),
+  „Exportieren …“, „Importieren …“ und „Datenordner öffnen“. Der Start-Hinweis bei unlesbaren Passwörtern
+  verweist jetzt auf diesen Bereich
+- Tests: `ExportTests` (126 Tests insgesamt)
+
+### Testliste Phase 6a
+1. Einstellungen (Zahnrad) → „Daten & Umzug“: Anleitung und drei Knöpfe sind da
+2. „Exportieren …“ → „Mit Passwörtern“, Master-Passwort zu kurz / zweimal verschieden → Hinweis; dann gültig →
+   Datei speichern → Meldung mit Anzahl Verbindungen, Ordner und Passwörter
+3. Die `.riftgate`-Datei mit Notepad öffnen: keine Namen, Hosts oder Passwörter lesbar
+4. „Importieren …“ → Datei wählen → falsches Master-Passwort → Hinweis, nochmals → richtiges → „Hinzufügen“ →
+   neuer Ordner „Importiert …“; eine Verbindung daraus öffnen (Passwort funktioniert)
+5. Nochmals importieren → „Alles ersetzen“ → offene Tabs schliessen sich, Liste ist wie in der Datei
+6. „Exportieren …“ → „Ohne Passwörter“ → Hinweis „nicht verschlüsselt“; Import fragt kein Master-Passwort
+7. Optional echter Umzug: Datei auf einen anderen PC / ein anderes Konto bringen und dort importieren
+
 ## Offen / als Nächstes
-- **Phase 6 (Import/Export)** beginnen: verschlüsselter Export/Import mit Master-Passwort, portable Version
+- **Phase 6b (portable Version)**: vorher mit dem Benutzer klären, wie das Entsperren mit Master-Passwort beim
+  Start aussehen soll
 - Später möglich: SSH-Anmeldung mit Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“
 - **Kein Import aus mRemoteNG** – auf Wunsch des Benutzers komplett gestrichen (10.12.2026)
 

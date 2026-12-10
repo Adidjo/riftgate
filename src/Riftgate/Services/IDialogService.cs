@@ -26,9 +26,45 @@ public interface IDialogService
     /// </summary>
     byte[]? AskForPassword(string title, string label);
 
+    /// <summary>
+    /// Rückfrage mit drei Möglichkeiten: Hauptknopf, zweiter Knopf und Abbrechen.
+    /// </summary>
+    DialogChoice Choose(string title, string message, string primaryText, string secondaryText);
+
+    /// <summary>
+    /// Export: fragt "mit/ohne Passwörter" und das Master-Passwort (zweimal). Null bei Abbrechen.
+    /// <b>Der Aufrufer muss <see cref="ExportOptions.MasterPassword"/> nach Gebrauch überschreiben.</b>
+    /// </summary>
+    ExportOptions? AskExportOptions();
+
+    /// <summary>
+    /// Import: fragt nach dem Master-Passwort (UTF-8-Bytes). Null bei Abbrechen.
+    /// <b>Der Aufrufer muss die Bytes nach Gebrauch überschreiben.</b>
+    /// </summary>
+    /// <param name="wasWrong">True: Hinweis zeigen, dass das letzte Passwort falsch war.</param>
+    byte[]? AskMasterPassword(bool wasWrong);
+
+    /// <summary>"Speichern unter" für eine Export-Datei. Null bei Abbrechen.</summary>
+    string? AskExportFilePath(string suggestedFileName);
+
+    /// <summary>"Öffnen" für eine Export-Datei. Null bei Abbrechen.</summary>
+    string? AskImportFilePath();
+
     /// <summary>Zeigt einen Hinweis mit nur einem OK-Knopf.</summary>
     void ShowMessage(string title, string message);
 
     /// <summary>Zeigt das Einstellungsfenster (Änderungen wirken sofort).</summary>
     void ShowSettings(SettingsViewModel settings);
 }
+
+/// <summary>Antwort auf eine Rückfrage mit drei Möglichkeiten.</summary>
+public enum DialogChoice
+{
+    Cancel,
+    Primary,
+    Secondary,
+}
+
+/// <summary>Wahl beim Export.</summary>
+/// <param name="MasterPassword">Master-Passwort (UTF-8) für den Export mit Passwörtern; null = ohne Passwörter.</param>
+public sealed record ExportOptions(byte[]? MasterPassword);

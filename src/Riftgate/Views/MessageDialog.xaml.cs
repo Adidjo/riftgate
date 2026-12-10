@@ -40,5 +40,21 @@ public partial class MessageDialog : FluentWindow
         Loaded += (_, _) => ConfirmButton.Focus();
     }
 
+    /// <summary>True, wenn der zweite Knopf (siehe <see cref="ShowSecondaryButton"/>) gewählt wurde.</summary>
+    public bool ChoseSecondary { get; private set; }
+
+    /// <summary>Zeigt einen zweiten Knopf neben dem Hauptknopf (für drei Möglichkeiten).</summary>
+    public void ShowSecondaryButton(string text)
+    {
+        SecondaryButton.Content = text;
+        SecondaryButton.Visibility = Visibility.Visible;
+    }
+
     private void Confirm_Click(object sender, RoutedEventArgs e) => DialogResult = true;
+
+    private void Secondary_Click(object sender, RoutedEventArgs e)
+    {
+        ChoseSecondary = true;
+        DialogResult = true;
+    }
 }

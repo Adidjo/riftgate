@@ -45,6 +45,16 @@ public static class CredentialProtector
     }
 
     /// <summary>
+    /// Verschlüsselt ein Passwort, das schon als UTF-8-Bytes vorliegt (z. B. aus einer Import-Datei).
+    /// Die übergebenen Bytes werden nicht verändert; der Aufrufer überschreibt sie danach selbst.
+    /// </summary>
+    public static byte[] Protect(byte[] plainUtf8)
+    {
+        ArgumentNullException.ThrowIfNull(plainUtf8);
+        return ProtectedData.Protect(plainUtf8, Entropy, DataProtectionScope.CurrentUser);
+    }
+
+    /// <summary>
     /// Entschlüsselt einen Blob. Liefert das Passwort als UTF-8-Bytes.
     /// <b>Der Aufrufer muss das Ergebnis nach Gebrauch mit
     /// <see cref="CryptographicOperations.ZeroMemory"/> überschreiben.</b>

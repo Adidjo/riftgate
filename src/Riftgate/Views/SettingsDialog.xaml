@@ -66,6 +66,31 @@
 
             <Separator Margin="0,18" Background="{DynamicResource DividerBrush}" />
 
+            <!-- ===== Daten & Umzug: Export, Import und kurze Anleitung für den PC-Wechsel ===== -->
+            <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_DataHeader}" />
+            <TextBlock FontWeight="SemiBold" Text="{x:Static res:Strings.Settings_MoveTitle}" />
+            <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" LineHeight="20" Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="{x:Static res:Strings.Settings_MoveSteps}" />
+            <WrapPanel Margin="0,12,0,0">
+                <ui:Button Margin="0,0,8,0" Content="{x:Static res:Strings.Settings_Export}" Command="{Binding ExportCommand}"
+                           ToolTip="{x:Static res:Strings.Settings_ExportTip}">
+                    <ui:Button.Icon>
+                        <ui:FontIcon Glyph="&#xEDE1;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
+                    </ui:Button.Icon>
+                </ui:Button>
+                <ui:Button Margin="0,0,8,0" Content="{x:Static res:Strings.Settings_Import}" Command="{Binding ImportCommand}"
+                           ToolTip="{x:Static res:Strings.Settings_ImportTip}">
+                    <ui:Button.Icon>
+                        <ui:FontIcon Glyph="&#xE8B5;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" />
+                    </ui:Button.Icon>
+                </ui:Button>
+                <!-- Ordner mit Verbindungen, Einstellungen und Sicherungen mit einem Klick finden -->
+                <ui:Button Content="{x:Static res:Strings.Settings_OpenDataFolder}" Click="OpenDataFolder_Click"
+                           ToolTip="{x:Static res:Strings.Settings_OpenDataFolderTip}" />
+            </WrapPanel>
+
+            <Separator Margin="0,18" Background="{DynamicResource DividerBrush}" />
+
             <!-- ===== Info ===== -->
             <TextBlock Style="{StaticResource SectionHeader}" Text="{x:Static res:Strings.Settings_InfoHeader}" />
             <StackPanel Orientation="Horizontal">
@@ -76,10 +101,6 @@
                                Text="{x:Static res:Strings.App_Slogan}" />
                 </StackPanel>
             </StackPanel>
-
-            <!-- Ordner mit Verbindungen, Einstellungen und Sicherungen mit einem Klick finden -->
-            <ui:Button Margin="0,16,0,0" Content="{x:Static res:Strings.Settings_OpenDataFolder}" Click="OpenDataFolder_Click"
-                       ToolTip="{x:Static res:Strings.Settings_OpenDataFolderTip}" />
 
             <!-- Esc oder Enter schliesst -->
             <StackPanel Margin="0,24,0,0" HorizontalAlignment="Right" Orientation="Horizontal">

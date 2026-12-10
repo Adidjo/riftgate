@@ -325,7 +325,7 @@ Das passiert, wenn die Daten von einem anderen PC oder Benutzerkonto stammen: Wi
 
 Die betroffenen Verbindungen sind im Baum mit einem gelben Warnzeichen markiert. Rechtsklick → „Passwort neu eingeben“.
 
-Tipp für den nächsten Umzug: Den Export mit Master-Passwort verwenden (folgt in einer späteren Version).</value>
+Tipp für den nächsten Umzug: Einstellungen → „Daten &amp; Umzug“ → „Exportieren“ mit Passwörtern.</value>
   </data>
   <data name="ConnDlg_NameLabel" xml:space="preserve">
     <value>_Name (optional, sonst wird der Host verwendet)</value>
@@ -609,5 +609,158 @@ Das passiert, wenn der Server neu installiert wurde. Es kann aber auch bedeuten,
   </data>
   <data name="Ssh_TerminalLoadFailed" xml:space="preserve">
     <value>Die Terminal-Anzeige konnte nicht gestartet werden.</value>
+  </data>
+  <data name="Export_Title" xml:space="preserve">
+    <value>Exportieren</value>
+  </data>
+  <data name="Export_SaveTitle" xml:space="preserve">
+    <value>Verbindungen exportieren</value>
+  </data>
+  <data name="Export_FileType" xml:space="preserve">
+    <value>Riftgate-Export</value>
+  </data>
+  <data name="Export_DefaultFileName" xml:space="preserve">
+    <value>Riftgate-Export-{0:yyyy-MM-dd}.riftgate</value>
+  </data>
+  <data name="Export_NothingToExport" xml:space="preserve">
+    <value>Es gibt noch keine Verbindungen zum Exportieren.</value>
+  </data>
+  <data name="Export_Done" xml:space="preserve">
+    <value>Exportiert: {0}.
+
+Datei: {1}</value>
+  </data>
+  <data name="Export_DoneWithoutPasswords" xml:space="preserve">
+    <value>Hinweis: Diese Datei ist nicht verschlüsselt und enthält keine Passwörter – aber Namen, Hosts und Benutzer. Gib sie nur an Personen weiter, die das sehen dürfen.</value>
+  </data>
+  <data name="Export_SkippedPasswords" xml:space="preserve">
+    <value>{0} Passwort/Passwörter konnten nicht mitgenommen werden, weil sie auf diesem PC nicht lesbar sind (gelbes Warnzeichen im Baum).</value>
+  </data>
+  <data name="Export_WriteFailed" xml:space="preserve">
+    <value>Die Datei konnte nicht gespeichert werden.
+
+{0}</value>
+  </data>
+  <data name="Export_Content" xml:space="preserve">
+    <value>{0} in {1}, davon {2} mit Passwort</value>
+  </data>
+  <data name="Export_FolderCountOne" xml:space="preserve">
+    <value>1 Ordner</value>
+  </data>
+  <data name="Export_FolderCountMany" xml:space="preserve">
+    <value>{0} Ordnern</value>
+  </data>
+  <data name="Import_Title" xml:space="preserve">
+    <value>Importieren</value>
+  </data>
+  <data name="Import_OpenTitle" xml:space="preserve">
+    <value>Export-Datei öffnen</value>
+  </data>
+  <data name="Import_ReadFailed" xml:space="preserve">
+    <value>Die Datei konnte nicht gelesen werden.
+
+{0}</value>
+  </data>
+  <data name="Import_InvalidFile" xml:space="preserve">
+    <value>Das ist keine gültige Riftgate-Export-Datei – oder sie ist beschädigt oder stammt von einer neueren Riftgate-Version.</value>
+  </data>
+  <data name="Import_Empty" xml:space="preserve">
+    <value>Die Datei enthält keine Verbindungen.</value>
+  </data>
+  <data name="Import_AskMode" xml:space="preserve">
+    <value>In Riftgate sind schon {0} gespeichert. Die Datei enthält {1}.
+
+„Alles ersetzen“: Die bisherigen Verbindungen werden durch die Datei ersetzt (z. B. beim Umzug). Eine Sicherung der bisherigen Liste bleibt im Datenordner unter „backups“.
+
+„Hinzufügen“: Die Einträge aus der Datei kommen in einen neuen Ordner.</value>
+  </data>
+  <data name="Import_Replace" xml:space="preserve">
+    <value>Alles ersetzen</value>
+  </data>
+  <data name="Import_Add" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="Import_Done" xml:space="preserve">
+    <value>Importiert: {0}.</value>
+  </data>
+  <data name="Import_FolderName" xml:space="preserve">
+    <value>Importiert {0:d}</value>
+  </data>
+  <data name="Settings_DataHeader" xml:space="preserve">
+    <value>DATEN &amp; UMZUG</value>
+  </data>
+  <data name="Settings_MoveTitle" xml:space="preserve">
+    <value>Auf neuen PC umziehen</value>
+  </data>
+  <data name="Settings_MoveSteps" xml:space="preserve">
+    <value>1. Auf dem alten PC „Exportieren“ wählen, „Mit Passwörtern“ und ein Master-Passwort festlegen.
+2. Die Datei auf den neuen PC bringen (z. B. USB-Stick oder OneDrive).
+3. Auf dem neuen PC Riftgate installieren, hier „Importieren“ wählen und das Master-Passwort eingeben.</value>
+  </data>
+  <data name="Settings_Export" xml:space="preserve">
+    <value>Exportieren …</value>
+  </data>
+  <data name="Settings_ExportTip" xml:space="preserve">
+    <value>Alle Verbindungen in eine Datei sichern – mit Passwörtern (verschlüsselt mit Master-Passwort) oder ohne Passwörter.</value>
+  </data>
+  <data name="Settings_Import" xml:space="preserve">
+    <value>Importieren …</value>
+  </data>
+  <data name="Settings_ImportTip" xml:space="preserve">
+    <value>Verbindungen aus einer Riftgate-Export-Datei übernehmen.</value>
+  </data>
+  <data name="MasterPwDlg_ExportTitle" xml:space="preserve">
+    <value>Verbindungen exportieren</value>
+  </data>
+  <data name="MasterPwDlg_ImportTitle" xml:space="preserve">
+    <value>Export-Datei öffnen</value>
+  </data>
+  <data name="MasterPwDlg_Export" xml:space="preserve">
+    <value>Exportieren</value>
+  </data>
+  <data name="MasterPwDlg_Import" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="MasterPwDlg_WithPasswords" xml:space="preserve">
+    <value>Mit Passwörtern (für den Umzug)</value>
+  </data>
+  <data name="MasterPwDlg_WithPasswordsHint" xml:space="preserve">
+    <value>Die Datei wird mit einem Master-Passwort verschlüsselt. Ohne dieses Passwort lässt sie sich nicht öffnen – es gibt keine Wiederherstellung.</value>
+  </data>
+  <data name="MasterPwDlg_WithoutPasswords" xml:space="preserve">
+    <value>Ohne Passwörter</value>
+  </data>
+  <data name="MasterPwDlg_WithoutPasswordsHint" xml:space="preserve">
+    <value>Nicht verschlüsselt. Enthält Namen, Hosts, Benutzer und Notizen, aber keine Passwörter.</value>
+  </data>
+  <data name="MasterPwDlg_ExportIntro" xml:space="preserve">
+    <value>Wähle ein Master-Passwort (mindestens 8 Zeichen). Ein langer Satz ist sicherer als ein kurzes, kompliziertes Wort.</value>
+  </data>
+  <data name="MasterPwDlg_ImportIntro" xml:space="preserve">
+    <value>Diese Datei ist verschlüsselt. Gib das Master-Passwort ein, das beim Export gewählt wurde.</value>
+  </data>
+  <data name="MasterPwDlg_PasswordLabel" xml:space="preserve">
+    <value>_Master-Passwort</value>
+  </data>
+  <data name="MasterPwDlg_PasswordName" xml:space="preserve">
+    <value>Master-Passwort</value>
+  </data>
+  <data name="MasterPwDlg_RepeatLabel" xml:space="preserve">
+    <value>Master-Passwort _wiederholen</value>
+  </data>
+  <data name="MasterPwDlg_RepeatName" xml:space="preserve">
+    <value>Master-Passwort wiederholen</value>
+  </data>
+  <data name="MasterPwDlg_Empty" xml:space="preserve">
+    <value>Bitte ein Master-Passwort eingeben.</value>
+  </data>
+  <data name="MasterPwDlg_TooShort" xml:space="preserve">
+    <value>Das Master-Passwort muss mindestens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="MasterPwDlg_Mismatch" xml:space="preserve">
+    <value>Die beiden Eingaben stimmen nicht überein.</value>
+  </data>
+  <data name="MasterPwDlg_WrongPassword" xml:space="preserve">
+    <value>Das Master-Passwort ist falsch (oder die Datei wurde verändert). Bitte nochmals versuchen.</value>
   </data>
 </root>

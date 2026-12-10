@@ -9,7 +9,7 @@ using Wpf.Ui.Controls;
 namespace Riftgate.Views;
 
 /// <summary>
-/// Einstellungsfenster: Design, Sprache und Info (Version, Log- und Datenordner).
+/// Einstellungsfenster: Design, Sprache, Daten &amp; Umzug (Export, Import, Datenordner) und Info (Version).
 /// </summary>
 public partial class SettingsDialog : FluentWindow
 {

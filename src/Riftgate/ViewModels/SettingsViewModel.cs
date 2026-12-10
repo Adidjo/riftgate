@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Riftgate.Resources;
 using Riftgate.Services;
 
@@ -18,6 +19,12 @@ public sealed class SettingsViewModel : ObservableObject
         _main = main;
         _main.PropertyChanged += Main_PropertyChanged;
     }
+
+    /// <summary>"Exportieren …" (Daten &amp; Umzug).</summary>
+    public IAsyncRelayCommand ExportCommand => _main.ExportConnectionsCommand;
+
+    /// <summary>"Importieren …" (Daten &amp; Umzug).</summary>
+    public IAsyncRelayCommand ImportCommand => _main.ImportConnectionsCommand;
 
     /// <summary>Versionsanzeige, z. B. "Riftgate 0.1.0".</summary>
     public string VersionText => _main.VersionText;

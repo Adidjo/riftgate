@@ -105,6 +105,118 @@ public partial class MainWindow : FluentWindow
         }
     }
 
+    // ===== Drag & Drop im Verbindungsbaum =====
+    // Die Regeln (was wohin darf) stehen im MainViewModel (CanMove/Move), hier nur die Maus-Ereignisse.
+
+    /// <summary>Datenformat, unter dem der gezogene Baumeintrag mitgegeben wird.</summary>
+    private const string TreeItemDataFormat = "Riftgate.TreeItem";
+
+    /// <summary>So lange über einem zugeklappten Ordner schweben, bis er beim Ziehen aufklappt.</summary>
+    private static readonly TimeSpan ExpandOnHoverDelay = TimeSpan.FromMilliseconds(700);
+
+    /// <summary>Wo die linke Maustaste gedrückt wurde und auf welchem Eintrag (null = kein Eintrag).</summary>
+    private Point _dragStartPoint;
+    private TreeItemViewModel? _dragCandidate;
+
+    /// <summary>Der gerade hervorgehobene Zielordner und seit wann die Maus darüber schwebt.</summary>
+    private FolderItemViewModel? _dropHighlight;
+    private DateTime _dropHighlightSince;
+
+    /// <summary>Merkt sich Startpunkt und Eintrag, falls daraus ein Ziehen wird.</summary>
+    private void ConnectionTree_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragStartPoint = e.GetPosition(ConnectionTree);
+        var item = FindAncestor<System.Windows.Controls.TreeViewItem>(e.OriginalSource as DependencyObject);
+        _dragCandidate = item?.DataContext as TreeItemViewModel;
+    }
+
+    /// <summary>Startet das Ziehen, sobald die Maus mit gedrückter Taste ein Stück bewegt wurde.</summary>
+    private void ConnectionTree_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_dragCandidate is null || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        // Erst ab einer kleinen Mindeststrecke ziehen, damit normale Klicks nicht als Ziehen gelten
+        var delta = e.GetPosition(ConnectionTree) - _dragStartPoint;
+        if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance)
+        {
+            return;
+        }
+
+        var item = _dragCandidate;
+        _dragCandidate = null;
+
+        // DoDragDrop kehrt erst zurück, wenn losgelassen oder mit Esc abgebrochen wurde
+        DragDrop.DoDragDrop(ConnectionTree, new DataObject(TreeItemDataFormat, item), DragDropEffects.Move);
+        SetDropHighlight(null);
+    }
+
+    /// <summary>Während des Ziehens: Ziel bestimmen, hervorheben und anzeigen, ob Ablegen erlaubt ist.</summary>
+    private void ConnectionTree_DragOver(object sender, DragEventArgs e)
+    {
+        e.Handled = true;
+        if (e.Data.GetData(TreeItemDataFormat) is not TreeItemViewModel item)
+        {
+            e.Effects = DragDropEffects.None;
+            return;
+        }
+
+        var target = GetDropTarget(e.OriginalSource as DependencyObject);
+        var allowed = _viewModel.CanMove(item, target);
+        e.Effects = allowed ? DragDropEffects.Move : DragDropEffects.None;
+        SetDropHighlight(allowed ? target : null);
+
+        // Zugeklappten Zielordner nach kurzem Schweben aufklappen, damit man auch in Unterordner ziehen kann
+        if (target is { IsExpanded: false } && target == _dropHighlight &&
+            DateTime.Now - _dropHighlightSince >= ExpandOnHoverDelay)
+        {
+            target.IsExpanded = true;
+        }
+    }
+
+    /// <summary>Maus verlässt den Baum: Hervorhebung entfernen.</summary>
+    private void ConnectionTree_DragLeave(object sender, DragEventArgs e) => SetDropHighlight(null);
+
+    /// <summary>Loslassen: Eintrag ins Ziel verschieben (das ViewModel prüft die Regeln nochmals).</summary>
+    private void ConnectionTree_Drop(object sender, DragEventArgs e)
+    {
+        e.Handled = true;
+        SetDropHighlight(null);
+        if (e.Data.GetData(TreeItemDataFormat) is TreeItemViewModel item)
+        {
+            _viewModel.Move(item, GetDropTarget(e.OriginalSource as DependencyObject));
+        }
+    }
+
+    /// <summary>
+    /// Zielordner unter der Maus: ein Ordner selbst, bei einer Verbindung deren Ordner,
+    /// auf einer leeren Fläche null (= oberste Ebene).
+    /// </summary>
+    private static FolderItemViewModel? GetDropTarget(DependencyObject? element) =>
+        FindAncestor<System.Windows.Controls.TreeViewItem>(element)?.DataContext switch
+        {
+            FolderItemViewModel folder => folder,
+            ConnectionItemViewModel connection => connection.Parent,
+            _ => null,
+        };
+
+    /// <summary>Hebt genau einen Ordner als Ablageziel hervor (oder keinen).</summary>
+    private void SetDropHighlight(FolderItemViewModel? folder)
+    {
+        if (folder == _dropHighlight)
+        {
+            return;
+        }
+
+        _dropHighlight?.IsDropTarget = false;
+        _dropHighlight = folder;
+        _dropHighlightSince = DateTime.Now;
+        folder?.IsDropTarget = true;
+    }
+
     /// <summary>Sucht vom angeklickten Element aus nach oben das nächste Element vom Typ T.</summary>
     private static T? FindAncestor<T>(DependencyObject? element) where T : DependencyObject
     {

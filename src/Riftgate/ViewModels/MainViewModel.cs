@@ -352,6 +352,43 @@ public sealed partial class MainViewModel : ObservableObject
         Persist();
     }
 
+    // ===== Verschieben (Drag & Drop) =====
+
+    /// <summary>
+    /// Darf <paramref name="item"/> nach <paramref name="target"/> verschoben werden?
+    /// Null als Ziel bedeutet oberste Ebene.
+    /// Nicht erlaubt: gleicher Ort wie bisher, und ein Ordner in sich selbst oder in einen eigenen Unterordner.
+    /// </summary>
+    public bool CanMove(TreeItemViewModel item, FolderItemViewModel? target)
+    {
+        if (item.Parent == target)
+        {
+            return false;
+        }
+
+        // Ein Ordner in sich selbst oder einen Unterordner würde aus dem Baum verschwinden
+        return !(item is FolderItemViewModel folder && target is not null && target.IsInside(folder));
+    }
+
+    /// <summary>
+    /// Verschiebt eine Verbindung oder einen Ordner (mit Inhalt) in einen anderen Ordner
+    /// oder auf die oberste Ebene (<paramref name="target"/> = null) und speichert.
+    /// Offene Tabs bleiben offen, ihr Ordnerpfad wird aktualisiert.
+    /// </summary>
+    public void Move(TreeItemViewModel item, FolderItemViewModel? target)
+    {
+        if (!CanMove(item, target))
+        {
+            return;
+        }
+
+        SiblingsOf(item).Remove(item);
+        item.Parent = target;
+        Insert(item, target);
+        Select(item);
+        Persist();
+    }
+
     // ===== Tabs =====
 
     /// <summary>

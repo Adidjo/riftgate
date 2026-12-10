@@ -27,6 +27,18 @@ public sealed class FolderItemViewModel : TreeItemViewModel
 
     public override bool IsFolder => true;
 
+    private bool _isDropTarget;
+
+    /// <summary>
+    /// Ob gerade ein gezogener Eintrag über diesem Ordner schwebt und hier abgelegt werden kann.
+    /// Die Oberfläche hebt den Ordner dann hervor.
+    /// </summary>
+    public bool IsDropTarget
+    {
+        get => _isDropTarget;
+        set => SetProperty(ref _isDropTarget, value);
+    }
+
     /// <summary>Unterordner und Verbindungen dieses Ordners.</summary>
     public ObservableCollection<TreeItemViewModel> Children { get; } = [];
 

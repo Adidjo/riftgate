@@ -30,9 +30,23 @@
 
         <!-- ===== Vorlagen für den Verbindungsbaum ===== -->
 
-        <!-- Ordner: Icon, Name, Anzahl Verbindungen -->
+        <!-- Ordner: Icon, Name, Anzahl Verbindungen.
+             Beim Drag & Drop wird der Zielordner mit einem Rahmen in der Akzentfarbe hervorgehoben. -->
         <HierarchicalDataTemplate DataType="{x:Type vm:FolderItemViewModel}" ItemsSource="{Binding Children}">
-            <Grid Height="28">
+            <Border BorderThickness="1" CornerRadius="4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                <Setter Property="Background" Value="{StaticResource SelectedItemBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+            <Grid Height="26">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -47,6 +61,7 @@
                                Text="{Binding ConnectionCount}" />
                 </Border>
             </Grid>
+            </Border>
         </HierarchicalDataTemplate>
 
         <!-- Verbindung: Protokoll-Icon, Name, Warnzeichen bei unlesbarem Passwort, grüner Punkt wenn ein Tab offen ist.
@@ -310,6 +325,12 @@
                                   MouseDoubleClick="ConnectionTree_MouseDoubleClick"
                                   KeyDown="ConnectionTree_KeyDown"
                                   PreviewMouseRightButtonDown="ConnectionTree_PreviewMouseRightButtonDown"
+                                  PreviewMouseLeftButtonDown="ConnectionTree_PreviewMouseLeftButtonDown"
+                                  PreviewMouseMove="ConnectionTree_PreviewMouseMove"
+                                  AllowDrop="True"
+                                  DragOver="ConnectionTree_DragOver"
+                                  DragLeave="ConnectionTree_DragLeave"
+                                  Drop="ConnectionTree_Drop"
                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                   AutomationProperties.Name="Verbindungsbaum">
                             <!-- Rechtsklick auf eine leere Fläche: neu auf oberster Ebene anlegen -->

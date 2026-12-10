@@ -214,6 +214,102 @@ public class TreeManagementTests
     }
 
     [Fact]
+    public void Move_ConnectionIntoFolder_UpdatesTreePathAndSaves()
+    {
+        var vm = CreateViewModel(new ConnectionNode { Name = "srv" }, new FolderNode { Name = "Kunden" });
+        var connection = vm.AllConnections().Single();
+        var folder = vm.RootFolders.Single();
+
+        vm.Move(connection, folder);
+
+        Assert.Equal(["Kunden"], vm.RootItems.Select(i => i.Name));
+        Assert.Same(connection, Assert.Single(folder.Children));
+        Assert.Same(folder, connection.Parent);
+        Assert.Equal("Kunden", connection.FolderPath);
+        Assert.Equal(1, folder.ConnectionCount);
+        Assert.True(connection.IsSelected);
+
+        // Auch im gespeicherten Model liegt die Verbindung jetzt im Ordner
+        var savedFolder = Assert.IsType<FolderNode>(Assert.Single(_saver.LastSaved!));
+        Assert.Equal("srv", Assert.Single(savedFolder.Children).Name);
+    }
+
+    [Fact]
+    public void Move_ConnectionToRoot_GoesAboveFolders()
+    {
+        var vm = CreateViewModel(
+            new ConnectionNode { Name = "a" },
+            new FolderNode { Name = "Ordner", Children = [new ConnectionNode { Name = "b" }] });
+        var b = vm.AllConnections().Single(c => c.Name == "b");
+
+        vm.Move(b, null);
+
+        Assert.Equal(["a", "b", "Ordner"], vm.RootItems.Select(i => i.Name));
+        Assert.Null(b.Parent);
+        Assert.Equal("Ohne Ordner", b.FolderPath);
+        Assert.Equal(0, vm.RootFolders.Single().ConnectionCount);
+    }
+
+    [Fact]
+    public void Move_FolderWithContentIntoOtherFolder()
+    {
+        var vm = CreateViewModel(
+            new FolderNode { Name = "A", Children = [new ConnectionNode { Name = "x" }] },
+            new FolderNode { Name = "B" });
+        var a = vm.RootFolders.Single(f => f.Name == "A");
+        var b = vm.RootFolders.Single(f => f.Name == "B");
+
+        vm.Move(a, b);
+
+        Assert.Equal(["B"], vm.RootItems.Select(i => i.Name));
+        Assert.Same(a, Assert.Single(b.Children));
+        Assert.Equal("B › A", vm.AllConnections().Single().FolderPath);
+        Assert.Equal(1, b.ConnectionCount);
+    }
+
+    [Fact]
+    public void Move_FolderIntoItselfOrSubFolder_IsRefused()
+    {
+        var vm = CreateViewModel(new FolderNode { Name = "A", Children = [new FolderNode { Name = "Unter" }] });
+        var a = vm.RootFolders.Single();
+        var sub = (FolderItemViewModel)a.Children.Single();
+
+        Assert.False(vm.CanMove(a, a));
+        Assert.False(vm.CanMove(a, sub));
+
+        vm.Move(a, sub);
+
+        Assert.Same(a, Assert.Single(vm.RootItems));
+        Assert.Same(sub, Assert.Single(a.Children));
+        Assert.Equal(0, _saver.SaveCount);
+    }
+
+    [Fact]
+    public void Move_ToSamePlace_DoesNothing()
+    {
+        var vm = CreateViewModel(new FolderNode { Name = "F", Children = [new ConnectionNode { Name = "x" }] });
+        var connection = vm.AllConnections().Single();
+
+        Assert.False(vm.CanMove(connection, connection.Parent));
+        vm.Move(connection, connection.Parent);
+
+        Assert.Equal(0, _saver.SaveCount);
+    }
+
+    [Fact]
+    public void Move_OpenConnection_KeepsTabOpen()
+    {
+        var vm = CreateViewModel(new ConnectionNode { Name = "srv" }, new FolderNode { Name = "Kunden" });
+        var connection = vm.AllConnections().Single();
+        vm.OpenConnectionCommand.Execute(connection);
+
+        vm.Move(connection, vm.RootFolders.Single());
+
+        Assert.Same(connection, Assert.Single(vm.OpenTabs).Connection);
+        Assert.True(connection.IsOpen);
+    }
+
+    [Fact]
     public void FolderPath_ShowsFolderNamesButNeverHost()
     {
         var vm = CreateViewModel(

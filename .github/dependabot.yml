@@ -1,0 +1,19 @@
+# Dependabot schlägt jede Woche Updates für die NuGet-Pakete (Directory.Packages.props, dotnet-tools.json)
+# und die GitHub Actions in den Workflows vor – als Pull Request, der vor dem Zusammenführen von
+# "Build und Tests" geprüft wird. Velopack (Paket) und vpk (Tool) immer gemeinsam auf dieselbe Version heben.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Paket und Packwerkzeug von Velopack müssen zusammenpassen
+      velopack:
+        patterns: ["Velopack", "vpk"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

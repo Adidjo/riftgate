@@ -15,7 +15,7 @@ Stand: 10.12.2026
 | 6a | Export/Import mit Master-Passwort, „Auf neuen PC umziehen“ (kein mRemoteNG-Import) | ✅ fertig, vom Benutzer getestet |
 | 6b | ~~Portable Version~~ | ❌ vom Benutzer gestrichen (10.12.2026) |
 | 7a | Installation und Updates (Velopack), Build/Tests/Release auf GitHub Actions | ✅ fertig, vom Benutzer getestet (Update-Test erst nach dem ersten Release) |
-| 7b | README, Lizenz (MIT), SECURITY, CHANGELOG, Download-Webseite, Dependabot | offen |
+| 7b | README, Lizenz (MIT), SECURITY, CHANGELOG, Download-Webseite, Dependabot | 🔧 gebaut, Durchsicht durch den Benutzer ausstehend |
 
 ## Erledigt (Phase 1)
 - Git-Repository, `global.json` (SDK 10.0.405, Test-Runner Microsoft.Testing.Platform), `.gitignore`, `.gitattributes`
@@ -275,10 +275,33 @@ Stand: 10.12.2026
 7. Echter Update-Test erst nach dem ersten Release (nach 7b, Repository öffentlich): v0.1.0 installieren,
    Tag v0.1.1 pushen → Hinweis in der Statusleiste → Klick → Riftgate startet in 0.1.1
 
+- An die Taskleiste anheften: geht mit der installierten Version (Startmenü → Rechtsklick). Eine alte
+  Verknüpfung auf `bin\Debug` hatte die Option nicht; das Setup hat sie ersetzt
+
+## Phase 7b (Projekt öffentlich machen) – gebaut am 10.12.2026, Durchsicht durch den Benutzer ausstehend
+- Entscheidung des Benutzers: Bild für README und Webseite ist nur `docs/design/Riftgate Hauptansicht.png`
+  (verkleinert auf 1600 px als `docs/assets/screenshot.png`; Namen und Adressen darin sind erfunden)
+- `README.md` (Englisch und Deutsch): Funktionen, Download, Voraussetzungen, Tastenkürzel, Entwicklung auf
+  einem neuen PC, Releases, Code-Signierung, Sicherheit, Lizenz
+- `LICENSE` (MIT), `SECURITY.md` (Meldung über GitHub „Report a vulnerability“, Passwortschutz erklärt),
+  `CHANGELOG.md` (Abschnitt „Unreleased“ für die erste Version)
+- Download-Webseite `docs/index.html` (+ `docs/assets/`, `docs/.nojekyll`): eine Seite ohne fremde Skripte,
+  Schriften oder Zähler, Stil der App, Deutsch/Englisch umschaltbar, Download-Knöpfe direkt auf das Setup im
+  neuesten Release
+- `.github/dependabot.yml`: wöchentlich NuGet und GitHub Actions; Velopack und vpk als Gruppe
+- Workflows auf `actions/checkout@v7` und `actions/setup-dotnet@v6` (Node 24) gehoben
+
+### Schritte für den Benutzer (nach dem Commit)
+1. GitHub → Repository → Settings → General → ganz unten „Change visibility“ → **Public**
+2. Settings → Pages → Source „Deploy from a branch“, Branch `main`, Ordner `/docs` → Save
+   (Webseite: https://adidjo.github.io/riftgate/)
+3. Settings → Security → „Private vulnerability reporting“ einschalten (für SECURITY.md)
+4. Erstes Release: im CHANGELOG „Unreleased“ durch die Version ersetzen, dann `git tag v1.0.0` und
+   `git push origin v1.0.0` (oder eine andere Versionsnummer)
+
 ## Offen / als Nächstes
-- **Phase 7a testen** (Testliste oben), danach Commit
-- **Phase 7b**: README (DE/EN), LICENSE (MIT), SECURITY.md, CHANGELOG.md, Download-Webseite (GitHub Pages),
-  Dependabot; danach stellt der Benutzer das Repository auf öffentlich
+- **Phase 7b durchsehen**, danach Commit; dann die Schritte oben (öffentlich, Pages, erstes Release)
+- Nach dem ersten Release: echten Update-Test machen (Testliste Phase 7a, Punkt 7)
 - Später möglich: SSH-Anmeldung mit Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“
 - **Kein Import aus mRemoteNG** – auf Wunsch des Benutzers komplett gestrichen (10.12.2026)
 

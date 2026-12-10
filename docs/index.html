@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!--
+  Download-Webseite von Riftgate (GitHub Pages, Ordner docs/ im Branch main).
+  Eine einzige Seite ohne Build-Schritt und ohne externe Dienste: keine Schriften, Skripte oder
+  Zähler von Dritten. Texte auf Deutsch und Englisch (data-de / data-en), Sprache nach Browser
+  oder per Knopf. Farben wie im dunklen Design der App (Themes/Riftgate.xaml).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riftgate – All servers. One gate.</title>
+  <meta name="description" content="Riftgate: modern RDP and SSH connection manager for Windows. Free and open source.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #16171C;
+      --surface: #1C1D23;
+      --surface-hover: #24252D;
+      --divider: #24262E;
+      --text: #E8E8EE;
+      --text-secondary: #A0A1AC;
+      --accent: #7C6CFF;
+      --accent-hover: #8F81FF;
+      --blue: #4F9DFF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(124, 108, 255, 0.22), transparent 60%),
+        radial-gradient(900px 500px at 95% 10%, rgba(79, 157, 255, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent-hover); }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ----- Kopfzeile ----- */
+    header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 18px; color: var(--text); text-decoration: none; }
+    .brand img { width: 32px; height: 32px; }
+    nav { display: flex; align-items: center; gap: 20px; font-size: 14px; }
+    nav a { color: var(--text-secondary); text-decoration: none; }
+    nav a:hover { color: var(--text); }
+    .lang {
+      background: var(--surface); color: var(--text); border: 1px solid var(--divider);
+      border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .lang:hover { background: var(--surface-hover); }
+
+    /* ----- Hauptbereich ----- */
+    .hero { text-align: center; padding: 56px 0 32px; }
+    .hero img.logo { width: 88px; height: 88px; }
+    h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.1; margin: 18px 0 8px; letter-spacing: -0.02em; }
+    .slogan {
+      font-size: clamp(20px, 3vw, 26px); margin: 0 0 16px;
+      background: linear-gradient(90deg, #E4E0FF, #A99CFF 55%, var(--blue));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { max-width: 640px; margin: 0 auto 32px; color: var(--text-secondary); font-size: 18px; }
+
+    .downloads { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .button {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 8px;
+      font-weight: 600; text-decoration: none; border: 1px solid transparent;
+    }
+    .button.primary { background: var(--accent); color: #fff; }
+    .button.primary:hover { background: var(--accent-hover); }
+    .button.secondary { background: var(--surface); color: var(--text); border-color: var(--divider); }
+    .button.secondary:hover { background: var(--surface-hover); }
+    .button:focus-visible, .lang:focus-visible, nav a:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 3px; }
+    .hint { margin-top: 14px; font-size: 14px; color: var(--text-secondary); }
+
+    .screenshot { margin: 48px auto 0; max-width: 1100px; }
+    .screenshot img {
+      width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--divider);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(124, 108, 255, 0.08);
+    }
+
+    /* ----- Funktionen ----- */
+    section { padding: 72px 0 0; }
+    h2 { font-size: 28px; text-align: center; margin: 0 0 32px; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .feature { background: var(--surface); border: 1px solid var(--divider); border-radius: 10px; padding: 20px; }
+    .feature h3 { margin: 0 0 6px; font-size: 17px; }
+    .feature p { margin: 0; color: var(--text-secondary); font-size: 15px; }
+    .feature .icon {
+      width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; margin-bottom: 12px;
+      background: rgba(124, 108, 255, 0.16); color: var(--accent-hover); font-size: 18px; font-weight: 700;
+    }
+
+    .requirements { max-width: 720px; margin: 0 auto; color: var(--text-secondary); text-align: center; }
+
+    footer {
+      margin-top: 80px; padding: 28px 0 40px; border-top: 1px solid var(--divider);
+      color: var(--text-secondary); font-size: 14px; text-align: center;
+    }
+    footer a { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">
+        <img src="assets/logo.svg" alt="">
+        Riftgate
+      </a>
+      <nav>
+        <a href="#features" data-en="Features" data-de="Funktionen">Features</a>
+        <a href="https://github.com/Adidjo/riftgate">GitHub</a>
+        <button class="lang" id="lang" type="button" aria-label="Deutsch / English">Deutsch</button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <img class="logo" src="assets/logo.svg" alt="Riftgate logo">
+        <h1>Riftgate</h1>
+        <p class="slogan" data-en="All servers. One gate." data-de="Alle Server. Ein Tor.">All servers. One gate.</p>
+        <p class="lead"
+           data-en="A modern connection manager for RDP and SSH on Windows. All your servers in one tidy tree, opened in tabs – free and open source."
+           data-de="Ein moderner Verbindungsmanager für RDP und SSH unter Windows. Alle Server in einem übersichtlichen Baum, geöffnet in Tabs – kostenlos und quelloffen.">
+          A modern connection manager for RDP and SSH on Windows. All your servers in one tidy tree, opened in tabs – free and open source.
+        </p>
+
+        <div class="downloads">
+          <a class="button primary" href="https://github.com/Adidjo/riftgate/releases/latest/download/Riftgate-win-x64-Setup.exe"
+             data-en="Download for Windows (x64)" data-de="Download für Windows (x64)">Download for Windows (x64)</a>
+          <a class="button secondary" href="https://github.com/Adidjo/riftgate/releases/latest/download/Riftgate-win-arm64-Setup.exe"
+             data-en="ARM64 version" data-de="ARM64-Version">ARM64 version</a>
+        </div>
+        <p class="hint"
+           data-en="Windows 10 and 11 · no admin rights needed · updates itself · &lt;a href=&quot;https://github.com/Adidjo/riftgate/releases&quot;&gt;all releases&lt;/a&gt;"
+           data-de="Windows 10 und 11 · keine Adminrechte nötig · aktualisiert sich selbst · &lt;a href=&quot;https://github.com/Adidjo/riftgate/releases&quot;&gt;alle Versionen&lt;/a&gt;">
+          Windows 10 and 11 · no admin rights needed · updates itself · <a href="https://github.com/Adidjo/riftgate/releases">all releases</a>
+        </p>
+      </div>
+
+      <div class="screenshot">
+        <img src="assets/screenshot.png" width="1600" height="1000"
+             alt="Riftgate main window: connection tree on the left, an open remote desktop session in a tab on the right">
+      </div>
+
+      <section id="features">
+        <h2 data-en="Everything in one place" data-de="Alles an einem Ort">Everything in one place</h2>
+        <div class="features">
+          <div class="feature">
+            <div class="icon" aria-hidden="true">▭</div>
+            <h3 data-en="RDP in tabs" data-de="RDP in Tabs">RDP in tabs</h3>
+            <p data-en="Remote desktops with NLA, automatic resolution when resizing and understandable error messages."
+               data-de="Remote-Desktops mit NLA, automatischer Auflösung bei Grössenänderung und verständlichen Fehlermeldungen.">
+              Remote desktops with NLA, automatic resolution when resizing and understandable error messages.</p>
+          </div>
+          <div class="feature">
+            <div class="icon" aria-hidden="true">&gt;_</div>
+            <h3 data-en="SSH in tabs" data-de="SSH in Tabs">SSH in tabs</h3>
+            <p data-en="Built-in terminal right next to your remote desktops. Server keys are checked and remembered."
+               data-de="Eingebautes Terminal direkt neben den Remote-Desktops. Serverschlüssel werden geprüft und gespeichert.">
+              Built-in terminal right next to your remote desktops. Server keys are checked and remembered.</p>
+          </div>
+          <div class="feature">
+            <div class="icon" aria-hidden="true">⌂</div>
+            <h3 data-en="Tidy connection tree" data-de="Übersichtlicher Baum">Tidy connection tree</h3>
+            <p data-en="Folders, drag &amp; drop, quick search with Ctrl+F and your recently used servers on the start page."
+               data-de="Ordner, Drag &amp; Drop, schnelle Suche mit Ctrl+F und die zuletzt verwendeten Server auf der Startseite.">
+              Folders, drag &amp; drop, quick search with Ctrl+F and your recently used servers on the start page.</p>
+          </div>
+          <div class="feature">
+            <div class="icon" aria-hidden="true">🔒</div>
+            <h3 data-en="Secure passwords" data-de="Sichere Passwörter">Secure passwords</h3>
+            <p data-en="Encrypted with Windows DPAPI and never stored in plain text. No telemetry."
+               data-de="Mit Windows DPAPI verschlüsselt und nie im Klartext gespeichert. Keine Telemetrie.">
+              Encrypted with Windows DPAPI and never stored in plain text. No telemetry.</p>
+          </div>
+          <div class="feature">
+            <div class="icon" aria-hidden="true">⇄</div>
+            <h3 data-en="Move to a new PC" data-de="Umzug auf einen neuen PC">Move to a new PC</h3>
+            <p data-en="Export all connections, encrypted with a master password, and import them on your new PC."
+               data-de="Alle Verbindungen exportieren, verschlüsselt mit Master-Passwort, und auf dem neuen PC importieren.">
+              Export all connections, encrypted with a master password, and import them on your new PC.</p>
+          </div>
+          <div class="feature">
+            <div class="icon" aria-hidden="true">◐</div>
+            <h3 data-en="Made for everyone" data-de="Für alle gemacht">Made for everyone</h3>
+            <p data-en="Dark and light design, German and English, fully usable with the keyboard."
+               data-de="Dunkles und helles Design, Deutsch und Englisch, vollständig per Tastatur bedienbar.">
+              Dark and light design, German and English, fully usable with the keyboard.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-en="Requirements" data-de="Voraussetzungen">Requirements</h2>
+        <p class="requirements"
+           data-en="Windows 10 or 11, x64 or ARM64. Nothing else to install – .NET is included. Installs for your user only, without admin rights. Windows SmartScreen may warn about an unknown publisher on the first start (&quot;More info&quot; → &quot;Run anyway&quot;)."
+           data-de="Windows 10 oder 11, x64 oder ARM64. Sonst muss nichts installiert werden – .NET ist dabei. Installation nur für das eigene Benutzerkonto, ohne Adminrechte. Beim ersten Start warnt Windows SmartScreen eventuell vor einem unbekannten Herausgeber („Weitere Informationen“ → „Trotzdem ausführen“).">
+          Windows 10 or 11, x64 or ARM64. Nothing else to install – .NET is included. Installs for your user only, without admin rights. Windows SmartScreen may warn about an unknown publisher on the first start ("More info" → "Run anyway").
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <span data-en="Riftgate is open source under the MIT license." data-de="Riftgate ist quelloffen unter der MIT-Lizenz.">Riftgate is open source under the MIT license.</span>
+      · <a href="https://github.com/Adidjo/riftgate">GitHub</a>
+      · <a href="https://github.com/Adidjo/riftgate/blob/main/SECURITY.md" data-en="Security" data-de="Sicherheit">Security</a>
+      · <a href="https://github.com/Adidjo/riftgate/blob/main/CHANGELOG.md">Changelog</a>
+    </footer>
+  </div>
+
+  <script>
+    // Sprache: gespeicherte Wahl, sonst Browser-Sprache. Die Texte stehen fest in data-de / data-en
+    // (eigene Inhalte, keine Eingaben von aussen), darum ist innerHTML hier unbedenklich.
+    (function () {
+      var button = document.getElementById('lang');
+
+      function apply(lang) {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-' + lang + ']').forEach(function (el) {
+          el.innerHTML = el.getAttribute('data-' + lang);
+        });
+        button.textContent = lang === 'de' ? 'English' : 'Deutsch';
+        try { localStorage.setItem('riftgate-lang', lang); } catch (e) { /* z. B. privater Modus */ }
+      }
+
+      var saved = null;
+      try { saved = localStorage.getItem('riftgate-lang'); } catch (e) { }
+      var lang = saved || ((navigator.language || 'en').toLowerCase().indexOf('de') === 0 ? 'de' : 'en');
+      apply(lang);
+
+      button.addEventListener('click', function () {
+        apply(document.documentElement.lang === 'de' ? 'en' : 'de');
+      });
+    })();
+  </script>
+</body>
+</html>

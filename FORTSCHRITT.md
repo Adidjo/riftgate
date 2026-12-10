@@ -15,7 +15,7 @@ Stand: 10.12.2026
 | 6a | Export/Import mit Master-Passwort, „Auf neuen PC umziehen“ (kein mRemoteNG-Import) | ✅ fertig, vom Benutzer getestet |
 | 6b | ~~Portable Version~~ | ❌ vom Benutzer gestrichen (10.12.2026) |
 | 7a | Installation und Updates (Velopack), Build/Tests/Release auf GitHub Actions | ✅ fertig, vom Benutzer getestet (Update-Test erst nach dem ersten Release) |
-| 7b | README, Lizenz (MIT), SECURITY, CHANGELOG, Download-Webseite, Dependabot | 🔧 gebaut, Durchsicht durch den Benutzer ausstehend |
+| 7b | README, Lizenz (MIT), SECURITY, CHANGELOG, Download-Webseite, Dependabot | ✅ fertig, **v1.0.0 veröffentlicht** (10.12.2026) |
 
 ## Erledigt (Phase 1)
 - Git-Repository, `global.json` (SDK 10.0.405, Test-Runner Microsoft.Testing.Platform), `.gitignore`, `.gitattributes`
@@ -278,7 +278,14 @@ Stand: 10.12.2026
 - An die Taskleiste anheften: geht mit der installierten Version (Startmenü → Rechtsklick). Eine alte
   Verknüpfung auf `bin\Debug` hatte die Option nicht; das Setup hat sie ersetzt
 
-## Phase 7b (Projekt öffentlich machen) – gebaut am 10.12.2026, Durchsicht durch den Benutzer ausstehend
+## Phase 7b (Projekt öffentlich machen) – fertig am 10.12.2026, Riftgate 1.0.0 veröffentlicht
+- Repository öffentlich, GitHub Pages aktiv (https://adidjo.github.io/riftgate/), vertrauliche
+  Sicherheitsmeldungen eingeschaltet (alles vom Benutzer bzw. geprüft)
+- Release **v1.0.0**: https://github.com/Adidjo/riftgate/releases/tag/v1.0.0 – Workflow in 2½ Minuten
+  durchgelaufen, `Riftgate-win-x64-Setup.exe` (88 MB) und `Riftgate-win-arm64-Setup.exe` (81 MB), Download-
+  Links der Webseite (`releases/latest/download/...`) geprüft. Release-Beschreibung von Hand aus dem CHANGELOG
+- `Directory.Build.props`: lokale Version 1.0.0
+
 - Entscheidung des Benutzers: Bild für README und Webseite ist nur `docs/design/Riftgate Hauptansicht.png`
   (verkleinert auf 1600 px als `docs/assets/screenshot.png`; Namen und Adressen darin sind erfunden)
 - `README.md` (Englisch und Deutsch): Funktionen, Download, Voraussetzungen, Tastenkürzel, Entwicklung auf
@@ -300,8 +307,10 @@ Stand: 10.12.2026
    `git push origin v1.0.0` (oder eine andere Versionsnummer)
 
 ## Offen / als Nächstes
-- **Phase 7b durchsehen**, danach Commit; dann die Schritte oben (öffentlich, Pages, erstes Release)
-- Nach dem ersten Release: echten Update-Test machen (Testliste Phase 7a, Punkt 7)
+- **Echter Update-Test**: Die lokal installierte Testversion 0.1.0 sollte beim nächsten Start unten rechts
+  „Update 1.0.0 verfügbar“ zeigen → Klick → Riftgate startet als 1.0.0
+- Neue Version veröffentlichen: CHANGELOG ergänzen, `git tag vX.Y.Z`, `git push origin vX.Y.Z`
+  (Release-Beschreibung danach mit `gh release edit` oder auf GitHub ergänzen)
 - Später möglich: SSH-Anmeldung mit Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“
 - **Kein Import aus mRemoteNG** – auf Wunsch des Benutzers komplett gestrichen (10.12.2026)
 

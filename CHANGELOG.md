@@ -3,7 +3,7 @@
 All notable changes to Riftgate are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 Alle wichtigen Änderungen an Riftgate stehen hier.
 
-## [Unreleased]
+## [1.0.0] – 2026-12-10
 
 First public version. / Erste öffentliche Version.
 

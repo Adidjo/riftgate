@@ -10,7 +10,7 @@ Stand: 10.12.2026
 | 2 | Daten und Sicherheit: Datenmodell, Dialoge, JSON, DPAPI, Backups | ✅ fertig, auf dem privaten Laptop getestet (inkl. Drag & Drop) |
 | 3 | RDP: Einbettung, Status, Resize, Fehlerbehandlung, Logging | ✅ fertig, am echten Server getestet (Windows Server, NLA) |
 | 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH | ✅ fertig, getestet (SSH noch ohne echten SSH-Server) |
-| 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Einstellungen (Willkommensbildschirm auf Wunsch entfernt) | ✅ fertig (Taskleisten-Icon noch nicht vom Benutzer geprüft) |
+| 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Einstellungen (Willkommensbildschirm auf Wunsch entfernt) | ✅ fertig, vom Benutzer getestet (inkl. Taskleisten-Icon) |
 | 6 | Import/Export: mRemoteNG, verschlüsselter Export, portable Version | offen |
 | 7 | Verteilung: Velopack, GitHub Actions, Releases, README, Lizenz, Webseite | offen |
 
@@ -163,7 +163,6 @@ Stand: 10.12.2026
 
 ## Offen / als Nächstes
 - **Phase 6 (Import/Export)** beginnen: mRemoteNG-Import, verschlüsselter Export, portable Version
-- Taskleisten-Icon vom Benutzer noch prüfen lassen
 - SSH an einem echten SSH-Server ausprobieren (Windows Terminal öffnet sich, Passwort dort eingeben)
 - Hinweis aus Phase 3: Lernt man eine Verbindung versehentlich als SSH an, zeigt der Tab nur den Platzhalter
   (so geschehen beim ersten Test mit DC01)

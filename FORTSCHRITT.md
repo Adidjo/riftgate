@@ -201,11 +201,12 @@ Stand: 10.12.2026
 ## Offen / als Nächstes
 - **Phase 6 (Import/Export)** beginnen: verschlüsselter Export/Import mit Master-Passwort, portable Version
 - Später möglich: SSH-Anmeldung mit Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“
-- Phase 2 am 10.12.2026 auf dem privaten Laptop getestet: alle 47 Unit-Tests grün, Testliste 1–8 vom Benutzer
-  bestätigt, connections.json ohne Klartext-Passwort
 - **Kein Import aus mRemoteNG** – auf Wunsch des Benutzers komplett gestrichen (10.12.2026)
 
 ### Testliste Phase 2
+Am 10.12.2026 auf dem privaten Laptop getestet: alle 47 Unit-Tests grün, Testliste 1–8 vom Benutzer bestätigt,
+connections.json ohne Klartext-Passwort.
+
 1. `dotnet test --solution Riftgate.slnx` – alle Tests grün
 2. App starten: leer. Neue Verbindung ohne Ordner anlegen → steht ganz oben
 3. Ordner anlegen, per Rechtsklick „Neue Verbindung hier“, Unterordner anlegen

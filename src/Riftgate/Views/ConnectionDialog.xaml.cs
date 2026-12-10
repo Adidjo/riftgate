@@ -32,10 +32,10 @@ public partial class ConnectionDialog : FluentWindow
         };
     }
 
-    /// <summary>Nach "Passwort ändern" direkt ins Passwortfeld springen.</summary>
+    /// <summary>Nach "Passwort entfernen" direkt ins Passwortfeld springen (dort kann ein neues eingegeben werden).</summary>
     private void Editor_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(ConnectionEditorViewModel.IsChangeRequested) or nameof(ConnectionEditorViewModel.IsRemoveRequested))
+        if (e.PropertyName is nameof(ConnectionEditorViewModel.IsRemoveRequested))
         {
             Dispatcher.BeginInvoke(() => PasswordInput.Focus(), System.Windows.Threading.DispatcherPriority.Input);
         }

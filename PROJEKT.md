@@ -145,8 +145,7 @@ einfach und gut kommentiert. Die App wird später öffentlich zum Download angeb
 - Automatisches Backup der letzten 5 Versionen
 - Versioniertes JSON-Schema (Feld "schemaVersion")
 - Installierte Version: Daten in %AppData%\Riftgate\
-- Portable Version: Daten neben der EXE. Passwörter dort nur mit Master-Passwort verschlüsselt,
-  da DPAPI an Benutzer und PC gebunden ist
+- Keine portable Version (vom Benutzer am 10.12.2026 gestrichen)
 - Keine Telemetrie. Ausser der Update-Prüfung werden keine Daten übertragen
 
 ---
@@ -173,7 +172,7 @@ $3
   Main-Methode setzen, nicht in App.xaml.cs
 - Self-contained Build für win-x64 und win-arm64: Benutzer müssen kein .NET installieren
 - Installation pro Benutzer ohne Adminrechte
-- Zusätzlich eine portable Version (ZIP)
+- Keine portable Version (gestrichen)
 - Beim Start im Hintergrund nach Updates suchen, dezenter Hinweis "Update verfügbar",
   Installation erst nach Klick. In den Einstellungen abschaltbar
 - Versionsnummer (SemVer aus dem Git-Tag) im Info-Dialog anzeigen
@@ -182,7 +181,7 @@ $3
 - GitHub-Repository mit GitHub Actions (windows-latest)
 - Bei jedem Push: Build und Tests
 - Bei einem Git-Tag (z. B. v1.2.0): Release bauen, mit vpk packen und als GitHub Release
-  veröffentlichen (Setup.exe, portable ZIP, Update-Pakete)
+  veröffentlichen (Setup.exe, Update-Pakete)
 - Code-Signierung im Workflow vorbereiten (optionaler Schritt mit Secrets).
   Releases müssen aber auch ohne Zertifikat funktionieren
 - Nichts was für Build oder Release nötig ist darf nur auf meinem Laptop liegen. Alles gehört
@@ -259,8 +258,8 @@ Riftgate/
 4. **Komfort:** Drag & Drop, Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH extern
 5. **Feinschliff:** Logo und Icon, Light/Dark-Umschaltung, Deutsch/Englisch,
    Einstellungen (Willkommensbildschirm gestrichen)
-6. **Import und Export:** verschlüsselter Export/Import mit Master-Passwort (kein mRemoteNG-Import),
-   portable Version
+6. **Import und Export:** verschlüsselter Export/Import mit Master-Passwort (kein mRemoteNG-Import,
+   keine portable Version)
 7. **Verteilung:** Velopack, GitHub Actions, Releases, README, Lizenz, Download-Webseite
 
 ---

@@ -13,7 +13,7 @@ Stand: 10.12.2026
 | 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Einstellungen (Willkommensbildschirm auf Wunsch entfernt) | ✅ fertig, vom Benutzer getestet (inkl. Taskleisten-Icon) |
 | 5b | SSH im Tab: SSH.NET + xterm.js in WebView2, Server-Schlüssel prüfen (ersetzt SSH extern) | ✅ fertig, vom Benutzer getestet (echter SSH-Server) |
 | 6a | Export/Import mit Master-Passwort, „Auf neuen PC umziehen“ (kein mRemoteNG-Import) | ✅ fertig, vom Benutzer getestet |
-| 6b | Portable Version (Daten neben der EXE, Passwörter mit Master-Passwort) | offen – Entsperren beim Start vorher mit dem Benutzer klären |
+| 6b | ~~Portable Version~~ | ❌ vom Benutzer gestrichen (10.12.2026) |
 | 7 | Verteilung: Velopack, GitHub Actions, Releases, README, Lizenz, Webseite | offen |
 
 ## Erledigt (Phase 1)
@@ -232,9 +232,14 @@ Stand: 10.12.2026
 6. „Exportieren …“ → „Ohne Passwörter“ → Hinweis „nicht verschlüsselt“; Import fragt kein Master-Passwort
 7. Optional echter Umzug: Datei auf einen anderen PC / ein anderes Konto bringen und dort importieren
 
+## Nach Phase 6a (10.12.2026)
+- Bearbeiten-Dialog: Knopf „Passwort ändern“ entfernt (Wunsch des Benutzers). Neues Passwort: „Passwort
+  entfernen“, dann im Eingabefeld eingeben. Der Knopf steht fest rechts, der Text schiebt sich nicht mehr darunter
+- **Portable Version gestrichen** (Wunsch des Benutzers): wird nicht gebraucht. Phase 6 ist damit abgeschlossen
+- Master-Passwort beim Export vergessen = Datei nicht mehr lesbar, keine Wiederherstellung (so gewollt)
+
 ## Offen / als Nächstes
-- **Phase 6b (portable Version)**: vorher mit dem Benutzer klären, wie das Entsperren mit Master-Passwort beim
-  Start aussehen soll
+- **Phase 7 (Verteilung/Release)**: ohne portable ZIP
 - Später möglich: SSH-Anmeldung mit Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“
 - **Kein Import aus mRemoteNG** – auf Wunsch des Benutzers komplett gestrichen (10.12.2026)
 

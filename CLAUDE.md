@@ -30,7 +30,7 @@ Die vollständige Spezifikation steht in **PROJEKT.md**, der aktuelle Stand in *
 - SSH: Passwort als `byte[]` an SSH.NET (`PasswordAuthenticationMethod(user, byte[])`), nach der Anmeldung nullen.
 - Export/Import: AES-GCM, Schlüssel per PBKDF2-SHA256 (≥ 600 000 Iterationen) oder Argon2id, zufälliger Salt und Nonce; Option „Export ohne Passwörter“.
 - Nicht entschlüsselbare Passwörter (PC-Wechsel): nicht abstürzen, Verbindungen markieren, einmal verständlich erklären, „Passwort neu eingeben“ anbieten.
-- Portable Version: Passwörter nur mit Master-Passwort verschlüsselt.
+- Keine portable Version (vom Benutzer gestrichen).
 
 ## RDP-Vorgaben
 - Kein COMReference/AxImp. Eigene Klasse, abgeleitet von `System.Windows.Forms.AxHost`, CLSID `8B918B82-7985-4C24-89DF-C33AD2BBFBCD` (MsRdpClient9NotSafeForScripting).

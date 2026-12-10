@@ -97,14 +97,14 @@
             <!-- Passwort: das gespeicherte wird nie angezeigt -->
             <Label Style="{StaticResource FieldLabel}" Content="{x:Static res:Strings.ConnDlg_PasswordLabel}" Target="{Binding ElementName=PasswordInput}" />
 
-            <!-- a) Passwort ist gespeichert: nur Hinweis plus "Ändern" / "Entfernen" -->
+            <!-- a) Passwort ist gespeichert: nur Hinweis plus "Entfernen" (danach erscheint das Eingabefeld für ein neues).
+                 Der Knopf steht zuerst im DockPanel, damit er rechts seinen Platz bekommt und der Text sich nie darunterschiebt. -->
             <DockPanel Visibility="{Binding ShowStoredPasswordInfo, Converter={StaticResource BoolToVisibility}}">
+                <ui:Button DockPanel.Dock="Right" Margin="12,0,0,0" Content="{x:Static res:Strings.ConnDlg_RemovePassword}"
+                           Command="{Binding RemovePasswordCommand}" />
                 <TextBlock Style="{StaticResource IconText}" FontSize="14" Text="&#xE72E;" Foreground="{DynamicResource OnlineBrush}" />
-                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{x:Static res:Strings.ConnDlg_PasswordStored}" />
-                <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" Orientation="Horizontal">
-                    <ui:Button Content="{x:Static res:Strings.ConnDlg_ChangePassword}" Command="{Binding ChangePasswordCommand}" />
-                    <ui:Button Margin="8,0,0,0" Content="{x:Static res:Strings.ConnDlg_RemovePassword}" Command="{Binding RemovePasswordCommand}" />
-                </StackPanel>
+                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Text="{x:Static res:Strings.ConnDlg_PasswordStored}" />
             </DockPanel>
 
             <!-- b) Eingabefeld (neue Verbindung, kein Passwort, ändern oder unlesbar) -->

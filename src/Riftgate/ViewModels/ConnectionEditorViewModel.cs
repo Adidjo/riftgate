@@ -95,20 +95,15 @@ public sealed partial class ConnectionEditorViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowStoredPasswordInfo), nameof(ShowPasswordInput))]
     public partial bool IsRemoveRequested { get; set; }
 
-    /// <summary>Der Benutzer hat "Passwort ändern" gewählt.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowStoredPasswordInfo), nameof(ShowPasswordInput))]
-    public partial bool IsChangeRequested { get; set; }
-
-    /// <summary>Zeigt "Passwort gespeichert" mit den Knöpfen "Ändern" und "Entfernen".</summary>
+    /// <summary>
+    /// Zeigt "Passwort gespeichert" mit dem Knopf "Entfernen". Ein neues Passwort: erst entfernen,
+    /// dann im Eingabefeld eingeben (Wunsch des Benutzers: kein eigener Knopf "Ändern").
+    /// </summary>
     public bool ShowStoredPasswordInfo =>
-        _storedPassword is { Length: > 0 } && !IsPasswordUnreadable && !IsChangeRequested && !IsRemoveRequested;
+        _storedPassword is { Length: > 0 } && !IsPasswordUnreadable && !IsRemoveRequested;
 
-    /// <summary>Zeigt das Passwortfeld (neue Verbindung, kein Passwort, ändern oder unlesbar).</summary>
+    /// <summary>Zeigt das Passwortfeld (neue Verbindung, kein Passwort, entfernt oder unlesbar).</summary>
     public bool ShowPasswordInput => !ShowStoredPasswordInfo;
-
-    [RelayCommand]
-    private void ChangePassword() => IsChangeRequested = true;
 
     [RelayCommand]
     private void RemovePassword() => IsRemoveRequested = true;

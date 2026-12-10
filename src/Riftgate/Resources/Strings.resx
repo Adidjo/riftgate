@@ -452,9 +452,6 @@ Tip for your next move: Settings → "Data &amp; moving" → "Export" with passw
   <data name="ConnDlg_PasswordStored" xml:space="preserve">
     <value>Password saved (encrypted)</value>
   </data>
-  <data name="ConnDlg_ChangePassword" xml:space="preserve">
-    <value>Change password</value>
-  </data>
   <data name="ConnDlg_RemovePassword" xml:space="preserve">
     <value>Remove password</value>
   </data>

@@ -79,12 +79,12 @@ public class ConnectionEditorTests
     }
 
     [Fact]
-    public void ChangePassword_StoresOnlyEncryptedNewPassword()
+    public void RemoveThenEnterNew_StoresOnlyEncryptedNewPassword()
     {
         var model = new ConnectionNode { Host = "h", EncryptedPassword = CredentialProtector.Protect("alt") };
         var editor = new ConnectionEditorViewModel(model);
 
-        editor.ChangePasswordCommand.Execute(null);
+        editor.RemovePasswordCommand.Execute(null);
         editor.SetNewPassword("neu");
         editor.ApplyTo(model);
 

@@ -387,9 +387,6 @@ Tipp für den nächsten Umzug: Einstellungen → „Daten &amp; Umzug“ → „
   <data name="ConnDlg_PasswordStored" xml:space="preserve">
     <value>Passwort gespeichert (verschlüsselt)</value>
   </data>
-  <data name="ConnDlg_ChangePassword" xml:space="preserve">
-    <value>Passwort ändern</value>
-  </data>
   <data name="ConnDlg_RemovePassword" xml:space="preserve">
     <value>Passwort entfernen</value>
   </data>

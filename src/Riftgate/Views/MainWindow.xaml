@@ -49,13 +49,13 @@
             </Grid>
         </HierarchicalDataTemplate>
 
-        <!-- Verbindung: Protokoll-Icon, Name, Host, grüner Punkt wenn ein Tab offen ist -->
+        <!-- Verbindung: Protokoll-Icon, Name, grüner Punkt wenn ein Tab offen ist.
+             Host/IP wird in der Liste bewusst nicht angezeigt (nur im Tooltip). -->
         <DataTemplate DataType="{x:Type vm:ConnectionItemViewModel}">
             <Grid Height="28" ToolTip="{Binding Location}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="14" />
                 </Grid.ColumnDefinitions>
                 <TextBlock>
@@ -76,9 +76,7 @@
                 </TextBlock>
                 <TextBlock Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center"
                            Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="12"
-                           Foreground="{StaticResource TextMutedBrush}" Text="{Binding Host}" />
-                <Ellipse Grid.Column="3" Width="7" Height="7" HorizontalAlignment="Right"
+                <Ellipse Grid.Column="2" Width="7" Height="7" HorizontalAlignment="Right"
                          Fill="{StaticResource OnlineBrush}"
                          Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}" />
             </Grid>

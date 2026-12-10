@@ -18,8 +18,14 @@ public sealed class DialogService : IDialogService
         return ShowModal(dialog) ? dialog.EnteredName : null;
     }
 
-    public bool Confirm(string title, string message, string confirmText) =>
-        ShowModal(new MessageDialog(title, message, confirmText, showCancel: true));
+    public bool Confirm(string title, string message, string confirmText, bool cancelIsDefault = false) =>
+        ShowModal(new MessageDialog(title, message, confirmText, showCancel: true, cancelIsDefault));
+
+    public byte[]? AskForPassword(string title, string label)
+    {
+        var dialog = new PasswordDialog(title, label);
+        return ShowModal(dialog) ? dialog.EnteredPassword : null;
+    }
 
     public void ShowMessage(string title, string message) =>
         ShowModal(new MessageDialog(title, message, "OK", showCancel: false));

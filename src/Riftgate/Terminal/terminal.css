@@ -1,0 +1,14 @@
+/* Terminal füllt den ganzen Tab; etwas Innenabstand, damit der Text nicht am Rand klebt */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--terminal-background, #0F1A2B);
+}
+
+#terminal {
+    position: absolute;
+    inset: 8px 4px 4px 10px;
+}

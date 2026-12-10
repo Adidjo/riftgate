@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!--
+    Terminal-Anzeige für SSH-Tabs. Läuft in WebView2 (siehe Ssh/SshSessionView.xaml.cs).
+    Die SSH-Verbindung selbst baut die App auf (SSH.NET); diese Seite zeigt nur an und
+    meldet Tastatureingaben zurück. Sie lädt nichts aus dem Internet.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- Nur eigene Dateien erlaubt. 'unsafe-inline' für Stile braucht xterm.js (setzt Stile zur Laufzeit). -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'none'; img-src 'self' data:">
+    <link rel="stylesheet" href="vendor/xterm.css">
+    <link rel="stylesheet" href="terminal.css">
+    <title>Riftgate Terminal</title>
+</head>
+<body>
+    <div id="terminal"></div>
+    <script src="vendor/xterm.js"></script>
+    <script src="vendor/addon-fit.js"></script>
+    <script src="terminal.js"></script>
+</body>
+</html>

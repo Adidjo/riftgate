@@ -1,0 +1,63 @@
+<UserControl x:Class="Riftgate.Ssh.SshSessionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:res="clr-namespace:Riftgate.Resources"
+             xmlns:ssh="clr-namespace:Riftgate.Ssh"
+             Loaded="View_Loaded"
+             Unloaded="View_Unloaded">
+    <!-- Eine SSH-Sitzung. DataContext ist ein SessionTabViewModel.
+         Hinweis: Über WebView2 kann WPF nichts zeichnen ("Airspace"). Darum stehen der Verbindungsbalken
+         und die Trennmeldung in einer eigenen Zeile über dem Terminal. Das Terminal bleibt nach einer
+         Trennung sichtbar, damit man die letzte Ausgabe noch lesen kann. -->
+    <Grid Background="{DynamicResource SessionBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Balken während des Verbindungsaufbaus -->
+        <Border Grid.Row="0" Padding="12,6" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
+                Visibility="{Binding IsConnecting, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Orientation="Horizontal">
+                <ui:ProgressRing Width="14" Height="14" IsIndeterminate="True" Margin="0,0,10,0" />
+                <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"
+                           Text="{Binding StatusLine}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Getrennt: Meldung und "Erneut verbinden" -->
+        <Border Grid.Row="0" Padding="12,8" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
+                Visibility="{Binding IsDisconnected, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center"
+                           Style="{StaticResource AccentButton}"
+                           Content="{x:Static res:Strings.Rdp_Reconnect}" Command="{Binding ReconnectCommand}"
+                           AutomationProperties.Name="{x:Static res:Strings.Rdp_Reconnect}" />
+                <TextBlock DockPanel.Dock="Left" Margin="0,0,10,0" VerticalAlignment="Center" FontSize="16">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource IconText}">
+                            <!-- Getrennt-Symbol, bei Fehlern als Warnung -->
+                            <Setter Property="Text" Value="&#xE8CD;" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                    <Setter Property="Text" Value="&#xE7BA;" />
+                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding Message}" />
+            </DockPanel>
+        </Border>
+
+        <!-- Das Terminal (xterm.js in WebView2) -->
+        <ssh:TerminalWebView x:Name="WebView" Grid.Row="1"
+                             AutomationProperties.Name="{x:Static res:Strings.Ssh_SessionName}" />
+    </Grid>
+</UserControl>

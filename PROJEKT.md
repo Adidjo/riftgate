@@ -133,9 +133,9 @@ einfach und gut kommentiert. Die App wird später öffentlich zum Download angeb
 
 ## 7. SSH
 
-- Zuerst: SSH öffnet extern Windows Terminal (wt.exe ssh benutzer@host -p port),
-  Fallback ssh.exe
-- Später optional: eingebettetes Terminal mit SSH.NET
+- SSH läuft in einem Tab in Riftgate (Entscheidung des Benutzers, 10.12.2026): Verbindung mit SSH.NET,
+  Terminal-Anzeige mit xterm.js in WebView2. Das externe Windows-Terminal-Fenster entfällt
+- Server-Schlüssel beim ersten Verbinden bestätigen, bei Änderung deutlich warnen (known_hosts.json)
 
 ---
 

@@ -113,9 +113,6 @@
     <value>_Rename...</value>
     <comment>Kontextmenü Ordner (andere Zugriffstaste als bei Verbindungen)</comment>
   </data>
-  <data name="Main_SshOpensInTerminalHint" xml:space="preserve">
-    <value>SSH connections open in Windows Terminal. Close this tab and open the connection again.</value>
-  </data>
   <data name="Main_CollapseSidebarTooltip" xml:space="preserve">
     <value>Collapse sidebar (Ctrl+B)</value>
   </data>
@@ -276,33 +273,6 @@ Contains: {1}, {2}.</value>
 
 This cannot be undone.</value>
     <comment>{0} = MainVm_DeleteEmptyFolder, MainVm_DeleteFolderWithContent oder MainVm_DeleteConnection</comment>
-  </data>
-  <data name="MainVm_SshTitle" xml:space="preserve">
-    <value>SSH</value>
-    <comment>Dialogtitel</comment>
-  </data>
-  <data name="MainVm_SshNoHost" xml:space="preserve">
-    <value>No host is set for this connection. Please edit the connection.</value>
-  </data>
-  <data name="MainVm_SshOpenedInTerminal" xml:space="preserve">
-    <value>SSH "{0}" opened in Windows Terminal</value>
-    <comment>Statusleiste; {0} = Name der Verbindung</comment>
-  </data>
-  <data name="MainVm_SshOpenedInConsole" xml:space="preserve">
-    <value>SSH "{0}" opened in a console window</value>
-    <comment>Statusleiste; {0} = Name der Verbindung</comment>
-  </data>
-  <data name="MainVm_SshInvalidData" xml:space="preserve">
-    <value>The host or user name of this connection contains invalid characters (e.g. spaces or ";") or starts with "-". Please edit the connection.</value>
-  </data>
-  <data name="MainVm_SshUnavailableTitle" xml:space="preserve">
-    <value>SSH not available</value>
-    <comment>Dialogtitel</comment>
-  </data>
-  <data name="MainVm_SshUnavailableMessage" xml:space="preserve">
-    <value>For SSH, Riftgate needs Windows Terminal or the Windows OpenSSH client.
-
-To add the OpenSSH client: Settings → System → Optional features → "Add a feature" → "OpenSSH Client".</value>
   </data>
   <data name="MainVm_SaveFailedTitle" xml:space="preserve">
     <value>Save failed</value>
@@ -659,5 +629,90 @@ Tip for your next move: use the export with a master password (coming in a later
   <data name="RdpReason_Unexpected" xml:space="preserve">
     <value>The connection was closed unexpectedly.</value>
     <comment>Unbekannter Code ohne Text von Windows</comment>
+  </data>
+  <data name="Ssh_SessionName" xml:space="preserve">
+    <value>SSH terminal</value>
+  </data>
+  <data name="Ssh_NoUser" xml:space="preserve">
+    <value>SSH needs a user name. Please edit the connection and enter a user.</value>
+  </data>
+  <data name="Ssh_PasswordTitle" xml:space="preserve">
+    <value>SSH password</value>
+  </data>
+  <data name="Ssh_PasswordPrompt" xml:space="preserve">
+    <value>Password for {0}:</value>
+    <comment>{0} = Benutzer@Host</comment>
+  </data>
+  <data name="Ssh_PasswordCanceled" xml:space="preserve">
+    <value>Not connected: no password was entered.</value>
+  </data>
+  <data name="PasswordDlg_Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Ssh_HostNotFound" xml:space="preserve">
+    <value>The server "{0}" was not found. Is the name correct?</value>
+  </data>
+  <data name="Ssh_ConnectionRefused" xml:space="preserve">
+    <value>The server "{0}" refuses connections on port {1}. Is an SSH service running there?</value>
+  </data>
+  <data name="Ssh_NoResponse" xml:space="preserve">
+    <value>The server "{0}" is not responding. Is it switched on and reachable on the network?</value>
+  </data>
+  <data name="Ssh_AuthFailed" xml:space="preserve">
+    <value>Sign-in failed: user name or password is wrong – or the server does not allow password sign-in.</value>
+  </data>
+  <data name="Ssh_ConnectionLost" xml:space="preserve">
+    <value>The connection to the server was interrupted.</value>
+  </data>
+  <data name="Ssh_KeyExchangeFailed" xml:space="preserve">
+    <value>Riftgate and the server could not agree on an encryption method.</value>
+  </data>
+  <data name="Ssh_Failed" xml:space="preserve">
+    <value>The connection could not be established. (Details: {0})</value>
+  </data>
+  <data name="Ssh_SessionEnded" xml:space="preserve">
+    <value>The session has ended.</value>
+  </data>
+  <data name="Ssh_HostKeyRejected" xml:space="preserve">
+    <value>Not connected: the server's key was not confirmed.</value>
+  </data>
+  <data name="Ssh_HostKeyUnknownTitle" xml:space="preserve">
+    <value>Unknown server</value>
+  </data>
+  <data name="Ssh_HostKeyUnknownMessage" xml:space="preserve">
+    <value>Riftgate is connecting to "{0}" for the first time.
+
+So that nobody can pretend to be this server, check the fingerprint of its key:
+
+{1}
+SHA256:{2}
+
+If it matches the server (e.g. according to the administrator or the server console), choose "Trust and connect". Riftgate will remember the key.</value>
+    <comment>{0} = Host:Port, {1} = Schlüsselart, {2} = Fingerabdruck</comment>
+  </data>
+  <data name="Ssh_HostKeyTrust" xml:space="preserve">
+    <value>Trust and connect</value>
+  </data>
+  <data name="Ssh_HostKeyChangedTitle" xml:space="preserve">
+    <value>Warning: server key has changed</value>
+  </data>
+  <data name="Ssh_HostKeyChangedMessage" xml:space="preserve">
+    <value>The server "{0}" identifies itself with a different key than before.
+
+New fingerprint:
+{1}
+SHA256:{2}
+
+This happens when the server was reinstalled. But it can also mean that someone is intercepting the connection and reading along. Only connect if you know for sure why the key has changed.</value>
+    <comment>{0} = Host:Port, {1} = Schlüsselart, {2} = Fingerabdruck</comment>
+  </data>
+  <data name="Ssh_HostKeyReplace" xml:space="preserve">
+    <value>Trust new key</value>
+  </data>
+  <data name="Ssh_WebViewMissing" xml:space="preserve">
+    <value>For SSH tabs, Riftgate needs the "Microsoft Edge WebView2 Runtime". It is normally included in Windows 10 and 11. Please install it from https://go.microsoft.com/fwlink/p/?LinkId=2124703 and then choose "Reconnect".</value>
+  </data>
+  <data name="Ssh_TerminalLoadFailed" xml:space="preserve">
+    <value>The terminal display could not be started.</value>
   </data>
 </root>

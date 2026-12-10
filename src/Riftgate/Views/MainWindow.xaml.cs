@@ -92,6 +92,23 @@ public partial class MainWindow : FluentWindow
         }
     }
 
+    /// <summary>
+    /// Ctrl+Tab / Ctrl+Shift+Tab aus einem SSH-Terminal: Das Terminal behält sonst alle Tasten,
+    /// darum meldet es diese Kürzel selbst. Vor dem Wechsel die Tastatur ins Hauptfenster zurückholen.
+    /// </summary>
+    internal void SwitchTabFromSession(bool forward)
+    {
+        TakeKeyboardFromSession();
+        if (forward)
+        {
+            _viewModel.NextTabCommand.Execute(null);
+        }
+        else
+        {
+            _viewModel.PreviousTabCommand.Execute(null);
+        }
+    }
+
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.IsSidebarExpanded))

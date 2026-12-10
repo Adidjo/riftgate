@@ -12,7 +12,8 @@ public partial class MessageDialog : FluentWindow
     /// <param name="message">Text des Hinweises.</param>
     /// <param name="confirmText">Beschriftung des Hauptknopfs, z. B. "Löschen" oder "OK".</param>
     /// <param name="showCancel">False für einen reinen Hinweis mit nur einem Knopf.</param>
-    public MessageDialog(string title, string message, string confirmText, bool showCancel)
+    /// <param name="cancelIsDefault">True bei riskanten Entscheidungen: "Abbrechen" ist vorausgewählt.</param>
+    public MessageDialog(string title, string message, string confirmText, bool showCancel, bool cancelIsDefault = false)
     {
         InitializeComponent();
 
@@ -24,6 +25,15 @@ public partial class MessageDialog : FluentWindow
         if (!showCancel)
         {
             CancelButton.Visibility = Visibility.Collapsed;
+        }
+
+        if (showCancel && cancelIsDefault)
+        {
+            // Riskante Entscheidung: Enter soll abbrechen, bestätigen nur mit bewusstem Klick
+            ConfirmButton.IsDefault = false;
+            CancelButton.IsDefault = true;
+            Loaded += (_, _) => CancelButton.Focus();
+            return;
         }
 
         // Wunsch des Benutzers: Enter bestätigt direkt (z. B. Entf → Enter löscht), Esc bricht ab

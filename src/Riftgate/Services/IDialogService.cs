@@ -15,7 +15,16 @@ public interface IDialogService
     string? AskForName(string title, string label, string initialValue);
 
     /// <summary>Sicherheitsabfrage, z. B. vor dem Löschen. True bei Bestätigung.</summary>
-    bool Confirm(string title, string message, string confirmText);
+    /// <param name="cancelIsDefault">
+    /// True bei riskanten Entscheidungen: Dann ist "Abbrechen" vorausgewählt, Enter bricht also ab.
+    /// </param>
+    bool Confirm(string title, string message, string confirmText, bool cancelIsDefault = false);
+
+    /// <summary>
+    /// Fragt einmalig nach einem Passwort. Liefert UTF-8-Bytes oder null bei Abbrechen.
+    /// <b>Der Aufrufer muss die Bytes nach Gebrauch mit CryptographicOperations.ZeroMemory überschreiben.</b>
+    /// </summary>
+    byte[]? AskForPassword(string title, string label);
 
     /// <summary>Zeigt einen Hinweis mit nur einem OK-Knopf.</summary>
     void ShowMessage(string title, string message);

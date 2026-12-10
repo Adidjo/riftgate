@@ -38,7 +38,7 @@ public partial class App : Application
         var loadResult = store.Load();
 
         // Nach jeder Änderung im Baum wird sofort gespeichert
-        _viewModel = new MainViewModel(loadResult.Items, _dialogs, items => store.Save(items), new SshLauncher());
+        _viewModel = new MainViewModel(loadResult.Items, _dialogs, items => store.Save(items));
         _viewModel.ApplySettings(_settings);
 
         // Design (Hell/Dunkel) anwenden, bevor das Fenster erscheint, und bei jedem Wechsel sofort umschalten.

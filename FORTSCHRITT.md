@@ -9,8 +9,9 @@ Stand: 10.12.2026
 | 1 | Grundgerüst: Projekt, Git, Theme, Hauptfenster (Dummy-Daten) | ✅ fertig, auf dem privaten Laptop getestet |
 | 2 | Daten und Sicherheit: Datenmodell, Dialoge, JSON, DPAPI, Backups | ✅ fertig, auf dem privaten Laptop getestet (inkl. Drag & Drop) |
 | 3 | RDP: Einbettung, Status, Resize, Fehlerbehandlung, Logging | ✅ fertig, am echten Server getestet (Windows Server, NLA) |
-| 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH | ✅ fertig, getestet (SSH noch ohne echten SSH-Server) |
+| 4 | Komfort: Drag & Drop (Grundfunktion schon in Phase 2), Suche, Kontextmenüs, Tastenkürzel, Startseite, SSH extern | ✅ fertig, getestet (SSH extern seit Phase 5b ersetzt) |
 | 5 | Feinschliff: Logo/Icon, Light/Dark, DE/EN, Einstellungen (Willkommensbildschirm auf Wunsch entfernt) | ✅ fertig, vom Benutzer getestet (inkl. Taskleisten-Icon) |
+| 5b | SSH im Tab: SSH.NET + xterm.js in WebView2, Server-Schlüssel prüfen (ersetzt SSH extern) | ✅ fertig, vom Benutzer getestet (echter SSH-Server) |
 | 6 | Import/Export: verschlüsselter Export/Import, portable Version (kein mRemoteNG-Import) | offen |
 | 7 | Verteilung: Velopack, GitHub Actions, Releases, README, Lizenz, Webseite | offen |
 
@@ -120,7 +121,7 @@ Stand: 10.12.2026
   Hat eine RDP-Sitzung den Fokus, gehen die Tasten an den Server (gewollt)
 - **Zuletzt verwendet:** echte Liste (neueste zuerst, max. 6), in `settings.json` (`recentConnectionIds`) gespeichert;
   gelöschte Verbindungen werden übersprungen
-- **SSH extern:** `Services/SshLauncher` öffnet `wt.exe new-tab --title <Name> ssh -p <Port> <user@host>`,
+- ~~SSH extern~~ (seit Phase 5b durch SSH im Tab ersetzt, `SshLauncher` entfernt): `Services/SshLauncher` öffnete `wt.exe new-tab --title <Name> ssh -p <Port> <user@host>`,
   sonst `%SystemRoot%\System32\OpenSSH\ssh.exe` in einer Konsole, sonst verständliche Anleitung.
   Host/Benutzer werden streng geprüft (kein führendes „-“, kein „;“, keine Leerzeichen) gegen Options-/Befehls-Injektion.
   Kein Tab für SSH. Das gespeicherte Passwort wird **nicht** übergeben (ssh.exe kann das nicht sicher) – im Terminal eingeben
@@ -130,7 +131,6 @@ Stand: 10.12.2026
 1. Suche: Teil eines Namens, eine IP, einen Ordnernamen eingeben; Esc; Enter öffnet ersten Treffer; Pfeil runter
 2. Ctrl+F, Ctrl+N, Ctrl+W, Ctrl+Tab, Ctrl+Shift+Tab (Fokus nicht in der RDP-Sitzung); im Baum F2 und Entf
 3. Mehrere Verbindungen öffnen, alle Tabs schliessen → Startseite zeigt sie unter „Zuletzt verwendet“; nach Neustart noch da
-4. SSH-Verbindung öffnen → Windows Terminal mit `ssh -p … user@host`, Passwort dort eingeben
 
 ## Phase 5 erledigt (Feinschliff) – am 10.12.2026 getestet
 - Entscheidungen des Benutzers:
@@ -161,11 +161,46 @@ Stand: 10.12.2026
 2. Einstellungen → Sprache English → „Jetzt neu starten“ → alles englisch (Menüs, Dialoge, RDP-Meldungen); zurück auf Deutsch
 3. Taskleiste und Alt+Tab zeigen das Riftgate-Icon
 
+## Phase 5b (SSH im Tab) – am 10.12.2026 vom Benutzer getestet, alles funktioniert
+- Entscheidung des Benutzers: Das externe Terminalfenster ist nicht in Ordnung, SSH läuft in einem Tab.
+  Neue Abhängigkeiten vom Benutzer genehmigt: **SSH.NET** 2026.0.1, **Microsoft.Web.WebView2** 1.0.4370.26,
+  **xterm.js** 6.0.0 + addon-fit 0.11.0 (MIT, als Dateien in `src/Riftgate/Terminal/vendor`, Lizenz in `LICENSE-xterm.txt`)
+- `Ssh/SshConnection`: SSH.NET-Verbindung mit Shell (`xterm-256color`), Lese-Thread, Resize, Keep-Alive 30 s, Timeout 15 s
+- **Passwort:** Das gespeicherte Passwort wird erst direkt vor dem Verbinden entschlüsselt und als `byte[]` an
+  `PasswordAuthenticationMethod` übergeben, nach der Anmeldung genullt (kein String). Ohne gespeichertes Passwort
+  fragt ein `PasswordDialog` einmalig nach (wird nicht gespeichert). Anmeldung mit SSH-Schlüsseldatei: noch nicht
+- **Server-Schlüssel** (`Ssh/KnownHostsStore`, `%AppData%\Riftgate\known_hosts.json`, `schemaVersion`, atomar):
+  beim ersten Verbinden Fingerabdruck (SHA256) zeigen und bestätigen lassen; hat er sich geändert, deutliche
+  Warnung mit vorausgewähltem „Abbrechen“ (`HostKeyVerifier`). Beschädigte Datei wird beiseitegelegt
+- `Ssh/SshSessionView`: Terminal = `Terminal/terminal.html` + `terminal.js` (xterm.js) in WebView2, über die
+  erfundene Adresse `https://riftgate-terminal.example/` aus dem App-Ordner geladen; keine fremden Adressen, keine
+  neuen Fenster, Browser-Menüs/Zoom/Kürzel aus. WebView2-Arbeitsordner: `%LocalAppData%\Riftgate\WebView2`
+- Balken „Verbinde …“ bzw. bei Trennung Meldung + „Erneut verbinden“ über dem Terminal; das Terminal bleibt
+  sichtbar (letzte Ausgabe lesbar). Fehler → verständliche Meldungen DE/EN (`SshErrorMessages`), nie Absturz
+- **Tastatur:** Alle Tasten gehen an das Terminal (`TerminalWebView` gibt keine Kürzel an WPF weiter), damit
+  Ctrl+W, Ctrl+B, Ctrl+F … in der Shell funktionieren. Ausnahme: Ctrl+Tab / Ctrl+Shift+Tab wechseln den Tab.
+  Kopieren: Markieren + Ctrl+C (ohne Markierung = Abbruch an den Server) oder Ctrl+Shift+C;
+  Einfügen: Ctrl+V / Ctrl+Shift+V; Rechtsklick = kopieren (mit Markierung) bzw. einfügen
+- Terminal-Farben folgen Hell/Dunkel sofort (`ThemeService.Applied`)
+- Entfernt: `Services/SshLauncher` (wt.exe/ssh.exe) und der SSH-Platzhalter im Tab
+- Tests: `SshTests` neu (104 Tests insgesamt)
+
+### Testliste Phase 5b
+1. SSH-Verbindung **mit** gespeichertem Passwort öffnen → Tab mit Balken „Verbinde …“ → beim ersten Mal Rückfrage
+   „Unbekannter Server“ mit Fingerabdruck → „Vertrauen und verbinden“ → Shell im Tab
+2. Tab schliessen und die Verbindung neu öffnen → keine Rückfrage mehr
+3. SSH-Verbindung **ohne** gespeichertes Passwort → Passwortabfrage; Abbrechen → „Nicht verbunden …“ + „Erneut verbinden“
+4. Im Terminal: `ls --color`, `top` oder `htop`, `nano` / `vim`; Fenster vergrössern/verkleinern → Terminal passt sich an
+5. Tasten: Ctrl+C bricht `top` ab, Ctrl+W löscht ein Wort, Ctrl+Tab wechselt den Tab
+6. Text markieren + Ctrl+C, dann Ctrl+V bzw. Rechtsklick → Einfügen; Text aus Notepad im Terminal einfügen
+7. `exit` → „Die Sitzung wurde beendet.“ + „Erneut verbinden“ (Terminal leert sich beim Neuverbinden)
+8. Falsches Passwort, falscher Host, falscher Port → verständliche Meldung
+9. Hell/Dunkel umschalten, während ein SSH-Tab offen ist → Terminal-Farben wechseln mit
+10. RDP- und SSH-Tabs gemischt offen, hin- und herwechseln → beide bleiben verbunden
+
 ## Offen / als Nächstes
 - **Phase 6 (Import/Export)** beginnen: verschlüsselter Export/Import mit Master-Passwort, portable Version
-- SSH an einem echten SSH-Server ausprobieren (Windows Terminal öffnet sich, Passwort dort eingeben)
-- Hinweis aus Phase 3: Lernt man eine Verbindung versehentlich als SSH an, zeigt der Tab nur den Platzhalter
-  (so geschehen beim ersten Test mit DC01)
+- Später möglich: SSH-Anmeldung mit Schlüsseldatei (z. B. `id_ed25519`) und „keyboard-interactive“
 - Phase 2 am 10.12.2026 auf dem privaten Laptop getestet: alle 47 Unit-Tests grün, Testliste 1–8 vom Benutzer
   bestätigt, connections.json ohne Klartext-Passwort
 - **Kein Import aus mRemoteNG** – auf Wunsch des Benutzers komplett gestrichen (10.12.2026)

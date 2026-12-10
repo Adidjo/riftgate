@@ -13,4 +13,11 @@ public static class AppPaths
     /// </summary>
     public static string DataDirectory { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Riftgate");
+
+    /// <summary>
+    /// Lokaler Zwischenspeicher, der nicht mit dem Benutzerprofil wandern soll:
+    /// %LocalAppData%\Riftgate (z. B. Arbeitsordner der Terminal-Anzeige WebView2).
+    /// </summary>
+    public static string LocalCacheDirectory { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Riftgate");
 }

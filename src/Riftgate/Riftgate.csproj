@@ -24,6 +24,8 @@
   <ItemGroup>
     <PackageReference Include="WPF-UI" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="SSH.NET" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -50,6 +52,12 @@
   <!-- WPF baut dazu ein temporäres Hilfsprojekt (*_wpftmp), das die erzeugte Datei sonst nicht kennt -->
   <ItemGroup Condition="$(MSBuildProjectName.EndsWith('_wpftmp'))">
     <Compile Include="$(IntermediateOutputPath)Strings.Designer.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Terminal-Anzeige für SSH (HTML/JS/CSS + xterm.js): wird neben die EXE kopiert und dort von
+         WebView2 geladen (siehe Ssh/SshSessionView.xaml.cs) -->
+    <None Update="Terminal\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

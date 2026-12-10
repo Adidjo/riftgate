@@ -25,7 +25,19 @@ internal sealed class FakeDialogService : IDialogService
 
     public string? AskForName(string title, string label, string initialValue) => NameAnswer;
 
-    public bool Confirm(string title, string message, string confirmText) => ConfirmAnswer;
+    /// <summary>Alle gestellten Rückfragen (Titel und ob "Abbrechen" vorausgewählt war).</summary>
+    public List<(string Title, bool CancelIsDefault)> AskedConfirmations { get; } = [];
+
+    public bool Confirm(string title, string message, string confirmText, bool cancelIsDefault = false)
+    {
+        AskedConfirmations.Add((title, cancelIsDefault));
+        return ConfirmAnswer;
+    }
+
+    /// <summary>Antwort auf die Passwortabfrage (null = Abbrechen).</summary>
+    public byte[]? PasswordAnswer { get; set; }
+
+    public byte[]? AskForPassword(string title, string label) => PasswordAnswer;
 
     public void ShowMessage(string title, string message) => ShownMessages.Add(title);
 

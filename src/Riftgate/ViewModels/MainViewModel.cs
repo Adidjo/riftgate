@@ -25,21 +25,17 @@ public sealed partial class MainViewModel : ObservableObject
 
     private readonly IDialogService _dialogs;
     private readonly Action<IReadOnlyList<TreeNode>> _save;
-    private readonly ISshLauncher? _sshLauncher;
 
     /// <param name="rootItems">Einträge der obersten Ebene (Verbindungen ohne Ordner und Ordner).</param>
     /// <param name="dialogs">Öffnet Dialoge (in Tests ein Ersatz).</param>
     /// <param name="save">Speichert den ganzen Baum (in der App: <see cref="ConnectionStore.Save"/>).</param>
-    /// <param name="sshLauncher">Öffnet SSH extern. Null (in Tests): SSH wird nicht gestartet.</param>
     public MainViewModel(
         IEnumerable<TreeNode> rootItems,
         IDialogService dialogs,
-        Action<IReadOnlyList<TreeNode>> save,
-        ISshLauncher? sshLauncher = null)
+        Action<IReadOnlyList<TreeNode>> save)
     {
         _dialogs = dialogs;
         _save = save;
-        _sshLauncher = sshLauncher;
 
         // Verbindungen ohne Ordner stehen ganz oben, danach die Ordner
         var items = rootItems.ToList();
@@ -469,8 +465,8 @@ public sealed partial class MainViewModel : ObservableObject
     // ===== Tabs =====
 
     /// <summary>
-    /// Öffnet eine Verbindung in einem Tab. Ist sie schon offen, wird nur ihr Tab aktiviert.
-    /// Der Tab-Inhalt ist noch ein Platzhalter (RDP folgt in Phase 3).
+    /// Öffnet eine Verbindung (RDP oder SSH) in einem Tab. Ist sie schon offen, wird nur ihr Tab aktiviert.
+    /// Den Verbindungsaufbau übernimmt die Ansicht im Tab (RdpSessionView bzw. SshSessionView).
     /// </summary>
     [RelayCommand]
     private void OpenConnection(ConnectionItemViewModel? connection)
@@ -482,13 +478,6 @@ public sealed partial class MainViewModel : ObservableObject
 
         RememberRecent(connection);
 
-        // SSH öffnet sich ausserhalb von Riftgate (Windows Terminal), dafür gibt es keinen Tab
-        if (connection.IsSsh)
-        {
-            OpenSsh(connection);
-            return;
-        }
-
         var tab = OpenTabs.FirstOrDefault(t => t.Connection == connection);
         if (tab is null)
         {
@@ -499,37 +488,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         SelectedTab = tab;
-    }
-
-    /// <summary>Startet eine SSH-Verbindung in Windows Terminal (oder einer Konsole) und meldet das Ergebnis.</summary>
-    private void OpenSsh(ConnectionItemViewModel connection)
-    {
-        var model = connection.Model;
-        if (string.IsNullOrWhiteSpace(model.Host))
-        {
-            _dialogs.ShowMessage(Strings.MainVm_SshTitle, Strings.MainVm_SshNoHost);
-            return;
-        }
-
-        var result = _sshLauncher?.Launch(model) ?? SshLaunchResult.NotInstalled;
-        switch (result)
-        {
-            case SshLaunchResult.WindowsTerminal:
-                StatusText = Format(Strings.MainVm_SshOpenedInTerminal, connection.Name);
-                break;
-
-            case SshLaunchResult.Console:
-                StatusText = Format(Strings.MainVm_SshOpenedInConsole, connection.Name);
-                break;
-
-            case SshLaunchResult.InvalidData:
-                _dialogs.ShowMessage(Strings.MainVm_SshTitle, Strings.MainVm_SshInvalidData);
-                break;
-
-            default:
-                _dialogs.ShowMessage(Strings.MainVm_SshUnavailableTitle, Strings.MainVm_SshUnavailableMessage);
-                break;
-        }
     }
 
     /// <summary>Setzt eine Verbindung an die erste Stelle von "Zuletzt verwendet".</summary>

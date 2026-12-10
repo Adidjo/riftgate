@@ -15,6 +15,7 @@ Die vollständige Spezifikation steht in **PROJEKT.md**, der aktuelle Stand in *
 ## Tech-Stack (fest)
 - .NET 10, C#, WPF, MVVM mit CommunityToolkit.Mvvm, UI mit WPF-UI (lepoco/wpfui)
 - JSON mit System.Text.Json in `%AppData%\Riftgate\`, DPAPI für Passwörter, Velopack, xUnit v3
+- SSH im Tab: SSH.NET (Verbindung), Microsoft.Web.WebView2 + xterm.js (Terminal-Anzeige, Dateien in `src/Riftgate/Terminal/vendor`) – vom Benutzer genehmigt
 - NuGet-Versionen zentral in `Directory.Packages.props`
 - **Keine weiteren Abhängigkeiten ohne Rückfrage.**
 - Version vorerst `0.1.0` (Directory.Build.props), ab Phase 7 aus dem Git-Tag
@@ -26,6 +27,7 @@ Die vollständige Spezifikation steht in **PROJEKT.md**, der aktuelle Stand in *
 - Bearbeiten-Dialog: `PasswordBox`; gespeichertes Passwort nie anzeigen, nur „Passwort ändern“ / „Passwort entfernen“.
 - **Kein `SecureString`.**
 - Ausnahme RDP: `ClearTextPassword` verlangt einen String. So kurz wie möglich leben lassen und im Code dokumentieren.
+- SSH: Passwort als `byte[]` an SSH.NET (`PasswordAuthenticationMethod(user, byte[])`), nach der Anmeldung nullen.
 - Export/Import: AES-GCM, Schlüssel per PBKDF2-SHA256 (≥ 600 000 Iterationen) oder Argon2id, zufälliger Salt und Nonce; Option „Export ohne Passwörter“.
 - Nicht entschlüsselbare Passwörter (PC-Wechsel): nicht abstürzen, Verbindungen markieren, einmal verständlich erklären, „Passwort neu eingeben“ anbieten.
 - Portable Version: Passwörter nur mit Master-Passwort verschlüsselt.

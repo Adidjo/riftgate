@@ -6,6 +6,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:vm="clr-namespace:Riftgate.ViewModels"
                  xmlns:rdp="clr-namespace:Riftgate.Rdp"
+                 xmlns:ssh="clr-namespace:Riftgate.Ssh"
                  xmlns:res="clr-namespace:Riftgate.Resources"
                  mc:Ignorable="d"
                  d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
@@ -23,8 +24,7 @@
                  FontFamily="{StaticResource AppFontFamily}"
                  FontSize="13">
 
-    <!-- Tastenkürzel (weitere folgen in Phase 4) -->
-    <!-- Tastenkürzel für das ganze Fenster. Hat eine RDP-Sitzung den Fokus, gehen die Tasten an den Server. -->
+    <!-- Tastenkürzel für das ganze Fenster. Hat eine RDP- oder SSH-Sitzung den Fokus, gehen die Tasten an den Server. -->
     <Window.InputBindings>
         <KeyBinding Key="B" Modifiers="Control" Command="{Binding ToggleSidebarCommand}" />
         <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewConnectionCommand}" />
@@ -258,19 +258,9 @@
             <rdp:RdpSessionView />
         </DataTemplate>
 
-        <!-- SSH öffnet sich in Windows Terminal, nicht im Tab. Dieser Hinweis erscheint nur, wenn eine
-             offene RDP-Verbindung nachträglich auf SSH umgestellt wird. -->
-        <DataTemplate x:Key="SshPlaceholderTemplate">
-            <Border Margin="10" CornerRadius="8" Background="{DynamicResource SessionBackgroundBrush}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock DataContext="{Binding Connection}" HorizontalAlignment="Center" FontSize="40" Style="{StaticResource ProtocolIcon}" />
-                    <TextBlock Margin="0,14,0,0" HorizontalAlignment="Center" FontSize="18" FontWeight="SemiBold" Text="{Binding Title}" />
-                    <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center"
-                               Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding Connection.FolderPath}" />
-                    <TextBlock Margin="0,16,0,0" HorizontalAlignment="Center"
-                               Foreground="{DynamicResource TextMutedBrush}" Text="{x:Static res:Strings.Main_SshOpensInTerminalHint}" />
-                </StackPanel>
-            </Border>
+        <!-- SSH-Sitzung mit Terminal (xterm.js in WebView2) -->
+        <DataTemplate x:Key="SshSessionTemplate">
+            <ssh:SshSessionView />
         </DataTemplate>
     </Window.Resources>
 
@@ -599,7 +589,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:SessionTabViewModel}">
-                            <!-- RDP: echte Sitzung; SSH: Platzhalter bis Phase 4 -->
+                            <!-- Je nach Protokoll die RDP- oder die SSH-Ansicht -->
                             <ContentControl Content="{Binding}" Focusable="False"
                                             Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}">
                                 <ContentControl.Style>
@@ -607,7 +597,7 @@
                                         <Setter Property="ContentTemplate" Value="{StaticResource RdpSessionTemplate}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Connection.IsSsh}" Value="True">
-                                                <Setter Property="ContentTemplate" Value="{StaticResource SshPlaceholderTemplate}" />
+                                                <Setter Property="ContentTemplate" Value="{StaticResource SshSessionTemplate}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>

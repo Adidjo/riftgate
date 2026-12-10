@@ -35,6 +35,12 @@ public static class ThemeService
     private const string ColorsPathPart = "Themes/Colors.";
 
     /// <summary>
+    /// Ein Design wurde angewendet. Für Anzeigen, die Farben nicht per DynamicResource beziehen
+    /// können (z. B. das SSH-Terminal in WebView2).
+    /// </summary>
+    public static event EventHandler? Applied;
+
+    /// <summary>
     /// Welches Design tatsächlich gilt: bei <see cref="AppTheme.System"/> das von Windows.
     /// </summary>
     public static AppTheme Resolve(AppTheme theme) =>
@@ -76,6 +82,7 @@ public static class ThemeService
         ApplicationAccentColorManager.Apply((Color)colors["AccentColor"], wpfUiTheme);
 
         Log.Info($"Design: {theme} (wirksam: {effective})");
+        Applied?.Invoke(null, EventArgs.Empty);
     }
 
     /// <summary>Liest aus der Registry, ob Windows für Apps das helle Design verwendet.</summary>

@@ -102,9 +102,6 @@
   <data name="Main_MenuRenameFolder" xml:space="preserve">
     <value>Umbe_nennen...</value>
   </data>
-  <data name="Main_SshOpensInTerminalHint" xml:space="preserve">
-    <value>SSH-Verbindungen öffnen sich in Windows Terminal. Diesen Tab schliessen und die Verbindung neu öffnen.</value>
-  </data>
   <data name="Main_CollapseSidebarTooltip" xml:space="preserve">
     <value>Seitenleiste einklappen (Ctrl+B)</value>
   </data>
@@ -240,29 +237,6 @@ Darin: {1}, {2}.</value>
     <value>{0}
 
 Das kann nicht rückgängig gemacht werden.</value>
-  </data>
-  <data name="MainVm_SshTitle" xml:space="preserve">
-    <value>SSH</value>
-  </data>
-  <data name="MainVm_SshNoHost" xml:space="preserve">
-    <value>Für diese Verbindung ist kein Host eingetragen. Bitte die Verbindung bearbeiten.</value>
-  </data>
-  <data name="MainVm_SshOpenedInTerminal" xml:space="preserve">
-    <value>SSH „{0}“ in Windows Terminal geöffnet</value>
-  </data>
-  <data name="MainVm_SshOpenedInConsole" xml:space="preserve">
-    <value>SSH „{0}“ in einem Konsolenfenster geöffnet</value>
-  </data>
-  <data name="MainVm_SshInvalidData" xml:space="preserve">
-    <value>Host oder Benutzername dieser Verbindung enthalten ungültige Zeichen (z. B. Leerzeichen oder „;“) oder beginnen mit „-“. Bitte die Verbindung bearbeiten.</value>
-  </data>
-  <data name="MainVm_SshUnavailableTitle" xml:space="preserve">
-    <value>SSH nicht verfügbar</value>
-  </data>
-  <data name="MainVm_SshUnavailableMessage" xml:space="preserve">
-    <value>Für SSH braucht Riftgate Windows Terminal oder den OpenSSH-Client von Windows.
-
-Den OpenSSH-Client fügst du so hinzu: Einstellungen → System → Optionale Features → „Feature hinzufügen“ → „OpenSSH-Client“.</value>
   </data>
   <data name="MainVm_SaveFailedTitle" xml:space="preserve">
     <value>Speichern fehlgeschlagen</value>
@@ -553,5 +527,87 @@ Tipp für den nächsten Umzug: Den Export mit Master-Passwort verwenden (folgt i
   </data>
   <data name="RdpReason_Unexpected" xml:space="preserve">
     <value>Die Verbindung wurde unerwartet getrennt.</value>
+  </data>
+  <data name="Ssh_SessionName" xml:space="preserve">
+    <value>SSH-Terminal</value>
+  </data>
+  <data name="Ssh_NoUser" xml:space="preserve">
+    <value>Für SSH braucht es einen Benutzernamen. Bitte die Verbindung bearbeiten und einen Benutzer eintragen.</value>
+  </data>
+  <data name="Ssh_PasswordTitle" xml:space="preserve">
+    <value>SSH-Passwort</value>
+  </data>
+  <data name="Ssh_PasswordPrompt" xml:space="preserve">
+    <value>Passwort für {0}:</value>
+  </data>
+  <data name="Ssh_PasswordCanceled" xml:space="preserve">
+    <value>Nicht verbunden: Es wurde kein Passwort eingegeben.</value>
+  </data>
+  <data name="PasswordDlg_Connect" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="Ssh_HostNotFound" xml:space="preserve">
+    <value>Der Server „{0}“ wurde nicht gefunden. Stimmt der Name?</value>
+  </data>
+  <data name="Ssh_ConnectionRefused" xml:space="preserve">
+    <value>Der Server „{0}“ lehnt Verbindungen auf Port {1} ab. Läuft dort ein SSH-Dienst?</value>
+  </data>
+  <data name="Ssh_NoResponse" xml:space="preserve">
+    <value>Der Server „{0}“ antwortet nicht. Ist er eingeschaltet und im Netzwerk erreichbar?</value>
+  </data>
+  <data name="Ssh_AuthFailed" xml:space="preserve">
+    <value>Anmeldung fehlgeschlagen: Benutzername oder Passwort ist falsch – oder der Server erlaubt keine Anmeldung mit Passwort.</value>
+  </data>
+  <data name="Ssh_ConnectionLost" xml:space="preserve">
+    <value>Die Verbindung zum Server wurde unterbrochen.</value>
+  </data>
+  <data name="Ssh_KeyExchangeFailed" xml:space="preserve">
+    <value>Riftgate und der Server konnten sich auf kein Verschlüsselungsverfahren einigen.</value>
+  </data>
+  <data name="Ssh_Failed" xml:space="preserve">
+    <value>Die Verbindung konnte nicht aufgebaut werden. (Details: {0})</value>
+  </data>
+  <data name="Ssh_SessionEnded" xml:space="preserve">
+    <value>Die Sitzung wurde beendet.</value>
+  </data>
+  <data name="Ssh_HostKeyRejected" xml:space="preserve">
+    <value>Nicht verbunden: Der Schlüssel des Servers wurde nicht bestätigt.</value>
+  </data>
+  <data name="Ssh_HostKeyUnknownTitle" xml:space="preserve">
+    <value>Unbekannter Server</value>
+  </data>
+  <data name="Ssh_HostKeyUnknownMessage" xml:space="preserve">
+    <value>Riftgate verbindet sich zum ersten Mal mit „{0}“.
+
+Damit sich niemand als dieser Server ausgeben kann, prüfe den Fingerabdruck seines Schlüssels:
+
+{1}
+SHA256:{2}
+
+Stimmt er mit dem Server überein (z. B. laut Administrator oder Server-Konsole), wähle „Vertrauen und verbinden“. Riftgate merkt sich den Schlüssel.</value>
+  </data>
+  <data name="Ssh_HostKeyTrust" xml:space="preserve">
+    <value>Vertrauen und verbinden</value>
+  </data>
+  <data name="Ssh_HostKeyChangedTitle" xml:space="preserve">
+    <value>Warnung: Server-Schlüssel hat sich geändert</value>
+  </data>
+  <data name="Ssh_HostKeyChangedMessage" xml:space="preserve">
+    <value>Der Server „{0}“ meldet sich mit einem anderen Schlüssel als bisher.
+
+Neuer Fingerabdruck:
+{1}
+SHA256:{2}
+
+Das passiert, wenn der Server neu installiert wurde. Es kann aber auch bedeuten, dass jemand die Verbindung abfängt und mitliest. Verbinde nur, wenn du sicher weisst, warum sich der Schlüssel geändert hat.</value>
+  </data>
+  <data name="Ssh_HostKeyReplace" xml:space="preserve">
+    <value>Neuem Schlüssel vertrauen</value>
+  </data>
+  <data name="Ssh_WebViewMissing" xml:space="preserve">
+    <value>Für SSH-Tabs braucht Riftgate die „Microsoft Edge WebView2 Runtime“. Sie ist in Windows 10 und 11 normalerweise schon vorhanden. Bitte über https://go.microsoft.com/fwlink/p/?LinkId=2124703 installieren und danach „Erneut verbinden“ wählen.</value>
+  </data>
+  <data name="Ssh_TerminalLoadFailed" xml:space="preserve">
+    <value>Die Terminal-Anzeige konnte nicht gestartet werden.</value>
   </data>
 </root>

@@ -21,6 +21,7 @@ tidy tree and open them in tabs – remote desktops and terminals side by side.
 
 ## Architektur
 
+<img width="3000" height="1620" alt="Riftgate-Software-Architektur" src="https://github.com/user-attachments/assets/be49c159-b46b-4801-9bcd-f13ecf2aeafe" />
 
 
 

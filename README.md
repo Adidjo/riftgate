@@ -19,6 +19,11 @@
 Riftgate is a modern connection manager for **RDP and SSH** on Windows. Keep all your servers in one
 tidy tree and open them in tabs – remote desktops and terminals side by side.
 
+## Architektur
+
+
+
+
 ## Features
 
 - **RDP in tabs** – with Network Level Authentication, automatic resolution when you resize the window and
